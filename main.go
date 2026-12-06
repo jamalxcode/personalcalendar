@@ -31,6 +31,7 @@ var diagDir string
 var buildStamp = "dev"
 
 type App struct {
+	movedApp     bool // takeOver moved this copy into Applications at launch
 	wa           *application.App
 	tray         *application.SystemTray
 	win          *application.WebviewWindow
@@ -82,10 +83,12 @@ func main() {
 		return
 	}
 
+	movedApp := takeOver() // a newer copy opened by hand replaces the old one (and stops it)
 	_, statErr := os.Stat(configPath())
 	hadConfig := statErr == nil // an existing install (not the first launch ever)
 	a := &App{cfg: loadConfig(), cal: &Cal{}, kick: make(chan struct{}, 1), alerted: map[string]bool{},
 		travel: map[string]int{}, travelAt: map[string]time.Time{}, leaveAlerted: map[string]bool{}, snoozed: map[string]time.Time{}}
+	a.movedApp = movedApp
 	a.noteUpdate(hadConfig)
 	a.notif = notifications.New()
 	a.cal.Init()
@@ -503,7 +506,7 @@ func (a *App) buildAppMenu() *application.Menu {
 
 func (a *App) loop() {
 	time.Sleep(time.Second)
-	if renamed := renameBundle(); renamed && a.cfg.LaunchAtLogin {
+	if renamed := renameBundle(); (renamed || a.movedApp) && a.cfg.LaunchAtLogin {
 		_ = a.wa.Autostart.Disable()
 		_ = a.wa.Autostart.Enable() // re-register the login item at the new path
 	}

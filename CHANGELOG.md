@@ -2,6 +2,10 @@
 
 Release notes shown in the app's Update panel come from the matching section here.
 
+## v2.5.2
+
+- **Installing by hand now actually updates.** The download unzips as "Personal Calendar.app" (so very old versions can still update themselves), which used to land *next to* your "Smart Cal.app" — and opening it while the old version was running just showed the old one. Now, when you open a newer copy, it quits the older Smart Cal, moves the old copy in Applications to the Trash, and takes its place as "Smart Cal.app" (the login item follows)
+
 ## v2.5.1
 
 - **"GitHub returned 403 Forbidden" when checking for updates is fixed.** GitHub allows about 60 update checks an hour from one network without signing in; when it says no, Smart Cal now reads the public release page instead and still finds (and installs) the new version. If both fail, it says when GitHub's limit lifts and where to download it by hand

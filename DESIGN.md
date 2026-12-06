@@ -20,6 +20,15 @@ technical lessons are in [LESSONS.md](LESSONS.md). The rules that came out of al
 
 ---
 
+## v2.5.2 — A downloaded copy didn't replace the old one (6 Dec 2026)
+
+**Asked:** (Settings still showing v2.4.5, downloads list with SmartCal-2.5.1 three times) "i did get 2.5.1 last time, it seems its not updating on github … check the actual binary, is it correct on github?"
+**Found:** the release was right (the zip's Info.plist and binary say 2.5.1). Two things hid it: the zip holds "Personal Calendar.app", so a manual install sat beside "Smart Cal.app" instead of replacing it (and renaming itself was skipped because that name was taken); and opening it while 2.4.5 ran hit the single-instance handoff, which showed the *old* copy's panel and quit the new one.
+**Decided:**
+- At launch, before the single-instance check, a copy stops any running copy of an older version (SIGTERM, then SIGKILL after 3 s). Equal or newer copies are left alone, so opening an old copy still just shows the running new one.
+- Older copies in /Applications or ~/Applications ("Smart Cal.app" or "Personal Calendar.app") go to the Trash, named with their version, so they can be got back. This copy moves into their place (or is copied there and reopened when macOS runs it from a read-only translocated location); the login item is re-registered at the new path.
+- The zip keeps its old name so pre-2.0 updaters keep working.
+
 ## v2.5.1 — Update check fails with 403 (6 Dec 2026)
 
 **Asked:** (screenshot of Settings → About: "Smart Cal v2.4.5 · GitHub returned 403 Forbidden") "i got this when i tried to update"

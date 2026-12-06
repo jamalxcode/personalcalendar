@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -269,5 +270,30 @@ func TestUpdatePagesHelpers(t *testing.T) {
 	m := reFeedTag.FindAllStringSubmatch(feed, -1)
 	if len(m) != 2 || m[0][1] != "2.6.0-beta.1" || m[1][1] != "2.5.0" {
 		t.Errorf("feed tags %v", m)
+	}
+}
+
+func TestTakeOverHelpers(t *testing.T) {
+	dir := t.TempDir()
+	app := dir + "/Smart Cal.app"
+	os.MkdirAll(app+"/Contents/MacOS", 0o755)
+	os.WriteFile(app+"/Contents/Info.plist", []byte("<dict>\n  <key>CFBundleShortVersionString</key><string>2.4.5</string>\n</dict>"), 0o644)
+	if v := bundleVersion(app); v != "2.4.5" {
+		t.Fatalf("bundleVersion = %q", v)
+	}
+	if v := bundleVersion(dir + "/missing.app"); v != "" {
+		t.Fatalf("missing bundle gave %q", v)
+	}
+	if b := bundleOf(app + "/Contents/MacOS/PersonalCalendar"); b != app {
+		t.Fatalf("bundleOf = %q", b)
+	}
+	if b := bundleOf("/usr/bin/true"); b != "" {
+		t.Fatalf("bundleOf non-app = %q", b)
+	}
+	home := t.TempDir()
+	os.MkdirAll(home+"/.Trash", 0o755)
+	trash(app, "2.4.5", home)
+	if _, err := os.Stat(home + "/.Trash/Smart Cal 2.4.5.app/Contents/Info.plist"); err != nil {
+		t.Fatalf("not trashed: %v", err)
 	}
 }
