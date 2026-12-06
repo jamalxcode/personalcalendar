@@ -20,6 +20,15 @@ technical lessons are in [LESSONS.md](LESSONS.md). The rules that came out of al
 
 ---
 
+## v2.4.5 — The next month, and a to-do list that stands out (6 Dec 2026)
+
+**Asked:** "if there's room, right after the todo list, if there is a blank space, add the following month, in this case jan 2027. give the middle list a distinct border to make it pop up and be noticed".
+**Decided:**
+- Wide layout only: the month after the one shown (it follows ‹ ›) goes under the to-dos, drawn by the same code as the main month (`fillMonth`), so it has the same dots, weekend shading, holidays and click-to-open. Days from the months either side are left blank so it reads as one month. No this-week band: that belongs to the main month.
+- **Only when there's room:** it's drawn, and if the left column would then need scrolling it's removed again. This is checked whenever the to-dos, the month or the window size change. Not shown in Year view or the compact layout.
+- "The middle list" = the to-do list, which now sits between the two months: a 1.5 pt border in the highlight colour with a faint tint, in both layouts (solid accent with Increase Contrast).
+- Checked in the browser preview: light, dark, compact, a short window (the next month hides), and a click on a January day.
+
 ## v2.4.4 — "A time that's passed means tomorrow" (6 Dec 2026)
 
 **Asked:** "its 14:52, i added "11:30 Get small cup for Diana" meaning for tommorow 11:30 but it got put for today, and that time already passed, fix it".

@@ -1130,3 +1130,18 @@ details.adv[open] summary { margin-bottom: 6px; }
 .after-row { display: flex; align-items: center; gap: 6px; }
 .after-n { width: 58px; font: inherit; font-size: 12.5px; padding: 3px 6px; border-radius: 6px; border: 0; background: var(--input); box-shadow: inset 0 0 0 .5px var(--line); }
 .after-unit { flex: 1; font: inherit; font-size: 12.5px; }
+
+/* the to-do list stands out: an accent border around it (v2.4.5) */
+#todos:not(:empty) {
+  padding: 4px 8px 6px; border-radius: 14px;
+  border: 1.5px solid rgba(var(--accent-rgb), .55);
+  background: rgba(var(--accent-rgb), .05);
+}
+body.wide .wide-left #todos:not(:empty) { margin: 0 -2px 12px; }
+@media (prefers-contrast: more) { #todos:not(:empty) { border-color: var(--accent); } }
+
+/* the next month under the to-dos (wide layout, when there's room) */
+.next-month { padding: 4px 0 8px; margin: 0 -2px; }
+.next-month-title { display: block; font-size: 15px; font-weight: 700; padding: 4px 4px 2px; text-align: left; }
+.next-month-title:hover { color: var(--accent); }
+.next-month .day.blank { visibility: hidden; }

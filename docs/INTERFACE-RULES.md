@@ -30,7 +30,7 @@ How Smart Cal looks and behaves. New UI follows these; when a rule changes, chan
 3. **The AI box** — one line when empty, growing up to five lines with what you type — with the "working" line and, when the AI couldn't do it, the **reason**, both under the box.
 4. **The preview** of what the AI understood (when there is one), with "Not added yet · Cancel · Add".
 5. **A one-line greeting** — Playful mode, 5:00–12:00 only (click to read it all).
-6. **Wide layout:** left — the month (or Year), countdowns and the to-dos; right — the agenda (Month/Year), the week as lines (Week) or the day's timeline (Day). **Compact:** the month or a week strip, to-dos and the upcoming list in one column.
+6. **Wide layout:** left — the month (or Year), countdowns, the to-dos (framed in the highlight colour) and, when there's room below them, the next month; right — the agenda (Month/Year), the week as lines (Week) or the day's timeline (Day). **Compact:** the month or a week strip, to-dos and the upcoming list in one column.
 7. **A tip** (one per opening, each shown once) just above the bottom line.
 8. **The bottom line:** shortcut hint · This week · version (or "· Update to vX", clickable) · ⚙ settings · ⏻ quit. No refresh button (it refreshes itself; ⌘R). Never wraps: in the narrow layout the shortcut hint gives way.
 
@@ -44,6 +44,8 @@ How Smart Cal looks and behaves. New UI follows these; when a rule changes, chan
 - **Holidays** are small tags under the day heading, not rows (unless you choose rows).
 - **+** appears on a day heading (and a month day) on hover. Clicking a day already in the agenda scrolls to it and flashes its heading.
 - **Compact rows** (setting): one line per event — time and title; place, end time and calendar hidden.
+- **The to-do list** has a border in the highlight colour so it stands out between the calendars.
+- **The extra month** under the to-dos appears only if it fits without scrolling; it's never squeezed in.
 - **Countdowns** are chips with a ring that fills over the last 30 days.
 - **Empty days** get a friendly line, not just "Nothing planned".
 

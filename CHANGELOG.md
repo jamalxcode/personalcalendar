@@ -2,6 +2,11 @@
 
 Release notes shown in the app's Update panel come from the matching section here.
 
+## v2.4.5
+
+- **The next month under your to-dos.** In the wide layout, when there's empty space below the to-do list, the following month appears there (in December, January 2027) with its event dots. Click a day to open it, or the month's name to go to it. It hides itself when there isn't room
+- **The to-do list stands out** with a coloured border in your highlight colour
+
 ## v2.4.4
 
 - **A time that's already passed means tomorrow.** "11:30 Get small cup for Diana" typed at 14:52 now goes to tomorrow 11:30, not this morning. Smart Cal checks this itself instead of trusting the AI. If you name the day ("today", "Sunday", "6 Dec", "اليوم"), it stays where you put it

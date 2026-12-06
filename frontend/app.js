@@ -134,8 +134,16 @@ function renderMonthGrid() {
     dow.append(el("span", wk.has(wd) ? "wknd" : "", LANG === "ar" ? new Date(2026, 0, 4 + wd).toLocaleDateString(LOC(), { weekday: "narrow" }) : "SMTWTFS"[wd]));
   }
 
+  fillMonth($("grid"), viewMonth, monthEvents(), true);
+}
+
+// the day cells of one month (the main month, or the extra next month under the to-dos)
+function fillMonth(grid, first, events, main) {
+  const now = new Date();
+  const ws = S.weekStart ?? 6;
+  const wk = new Set(S.weekendDays ?? [5, 6]);
   const dots = new Map(), counts = new Map(), hols = new Map();
-  for (const e of monthEvents()) {
+  for (const e of events) {
     let d = startOfDay(e.s);
     const last = e.allDay ? addDays(startOfDay(e.e), -1) : startOfDay(e.e);
     for (let i = 0; d <= last && i < 31; i++, d = addDays(d, 1)) {
@@ -148,9 +156,7 @@ function renderMonthGrid() {
     }
   }
 
-  const grid = $("grid");
   grid.innerHTML = "";
-  const first = viewMonth;
   const lead = (first.getDay() - ws + 7) % 7;
   const start = addDays(first, -lead);
   const weeks = Math.ceil((lead + new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()) / 7);
@@ -159,10 +165,10 @@ function renderMonthGrid() {
     const d = addDays(start, i);
     const k = dayKey(d);
     const cell = el("div", "day");
-    if (d.getMonth() !== first.getMonth()) cell.classList.add("out");
+    if (d.getMonth() !== first.getMonth()) { cell.classList.add("out"); if (!main) cell.classList.add("blank"); }
     if (wk.has(d.getDay())) cell.classList.add("wknd");
     if (sameDay(d, now)) cell.classList.add("today");
-    if (d >= curWk && d < addDays(curWk, 7)) cell.classList.add("curweek", i % 7 === 0 ? "cw-first" : i % 7 === 6 ? "cw-last" : "cw-mid");
+    if (main && d >= curWk && d < addDays(curWk, 7)) cell.classList.add("curweek", i % 7 === 0 ? "cw-first" : i % 7 === 6 ? "cw-last" : "cw-mid");
     if (selectedDay && sameDay(d, selectedDay)) cell.classList.add("sel");
     cell.append(el("span", "num", d.getDate()));
     const n = counts.get(k) || 0;
@@ -194,6 +200,39 @@ function renderMonthGrid() {
 }
 
 
+// Wide layout: the month after the one shown, under the to-dos — only when there's room for it
+let nextMonthQueued = false;
+function queueNextMonth() {
+  if (nextMonthQueued) return;
+  nextMonthQueued = true;
+  requestAnimationFrame(() => { nextMonthQueued = false; renderNextMonth(); });
+}
+function renderNextMonth() {
+  const box = $("followMonth"), sc = $("scroll");
+  if (!box) return;
+  box.classList.add("hidden");
+  box.innerHTML = "";
+  if (SETTINGS_WIN || !isWide() || calView === "year") return;
+  const m = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1);
+  const cached = monthCache.get(mkey(m));
+  if (!cached) loadMonth(m).then(() => { if (monthCache.has(mkey(m))) queueNextMonth(); });
+  const head = el("button", "next-month-title");
+  head.innerHTML = `${esc(m.toLocaleDateString(LOC(), { month: "long" }))} <span class="muted">${m.getFullYear()}</span>`;
+  head.title = "Show this month";
+  head.onclick = () => { viewMonth = m; setView("month"); };
+  const dow = el("div", "dow");
+  const ws = S.weekStart ?? 6, wk = new Set(S.weekendDays ?? [5, 6]);
+  for (let i = 0; i < 7; i++) {
+    const wd = (ws + i) % 7;
+    dow.append(el("span", wk.has(wd) ? "wknd" : "", LANG === "ar" ? new Date(2026, 0, 4 + wd).toLocaleDateString(LOC(), { weekday: "narrow" }) : "SMTWTFS"[wd]));
+  }
+  const grid = el("div", "grid");
+  fillMonth(grid, m, cached || [], false);
+  box.append(head, dow, grid);
+  box.classList.remove("hidden");
+  if (sc.scrollHeight > sc.clientHeight + 1) { box.classList.add("hidden"); box.innerHTML = ""; } // no room: leave it out
+}
+
 // ---------- flights: "KU 101", "EK857", "flight QR1077" → Flightradar24 ----------
 
 // ---------- calendar views: year | month | week | day ----------
@@ -217,6 +256,7 @@ function renderMiniCal() {
   if ((calView === "week" || calView === "day") && !isWide()) { mc.classList.add("strip-mode"); renderWeekStrip(); return; }
   renderMonthGrid();
   setTodayDot(!sameDay(viewMonth, startOfMonth(now)) || !!selectedDay);
+  queueNextMonth();
 }
 
 function setTodayDot(show) { $("todayBtn").classList.toggle("show", show); }
@@ -2127,6 +2167,10 @@ function headTitle(text) {
 }
 
 function renderTodos() {
+  renderTodoList();
+  queueNextMonth();
+}
+function renderTodoList() {
   const box = $("todos");
   box.innerHTML = "";
   if (!S.connected || S.showTodos === false || listMode !== "upcoming") return;
@@ -3503,6 +3547,7 @@ if (QUICK_WIN) {
     if (Math.abs(h - lastH) > 2) { lastH = h; go("SetQuickHeight", h).catch(() => {}); }
   };
   new ResizeObserver(fit).observe($("main"));
+  new ResizeObserver(() => queueNextMonth()).observe($("scroll"));
   new MutationObserver(() => requestAnimationFrame(fit)).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 }
 if (SETTINGS_WIN) {
