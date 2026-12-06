@@ -21,7 +21,7 @@ type Config struct {
 	HiddenCalendars  []string `json:"hidden_calendars"` // calendar IDs not shown
 	DefaultCalendar  string   `json:"default_calendar"` // calendar ID for new events ("" = primary)
 	Accent           string   `json:"accent"`           // highlight colour, #RRGGBB
-	MenuBarStyle     string   `json:"menubar_style"`    // compact | minimal | countdown | time | full | today | lasthour | date | datecompact | icon
+	MenuBarStyle     string   `json:"menubar_style"`    // icontime | compact | minimal | countdown | time | full | today | lasthour | date | datecompact | icon
 	BarTitle         string   `json:"bar_title"`        // none | word | short | full
 	BarAhead         string   `json:"bar_ahead"`        // hour | today | any
 	BarNoEmoji       bool     `json:"bar_no_emoji"`
@@ -82,6 +82,10 @@ type Config struct {
 	V23Set      bool   `json:"v23_set"`      // v2.3 defaults applied once
 	LastVersion string `json:"last_version"` // the version that last ran here — a different one means an update just happened
 	DenseRows   bool   `json:"dense_rows"`   // compact one-line event rows
+
+	// v2.5 — Mac menu bar conventions
+	NoGlass bool `json:"no_glass"` // plain panel instead of popover glass with an arrow
+	V25Set  bool `json:"v25_set"`  // v2.5 defaults applied once
 }
 
 // Pin is an event pinned as a countdown.
@@ -215,6 +219,15 @@ func loadConfig() *Config {
 		}
 	}
 	c.Layout = oneOf(c.Layout, "wide", "wide", "compact")
+	if !c.V25Set {
+		// v2.5 (Mac menu bar conventions): a narrow popover like the system's own, and a short
+		// menu bar item — the icon and the time; the title is optional (Settings → Menu bar)
+		c.Layout = "compact"
+		if c.MenuBarStyle == "compact" || c.MenuBarStyle == "emoji" || c.MenuBarStyle == "" {
+			c.MenuBarStyle = "icontime"
+		}
+		c.V25Set = true
+	}
 	switch c.TextSize {
 	case 100, 115, 130:
 	default:
@@ -290,7 +303,7 @@ func (c *Config) WeekendText() string {
 
 func validBarStyle(s string) bool {
 	switch s {
-	case "compact", "minimal", "countdown", "time", "full", "today", "lasthour", "date", "datecompact", "icon":
+	case "icontime", "compact", "minimal", "countdown", "time", "full", "today", "lasthour", "date", "datecompact", "icon":
 		return true
 	}
 	return false

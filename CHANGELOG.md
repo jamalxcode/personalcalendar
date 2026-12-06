@@ -2,6 +2,21 @@
 
 Release notes shown in the app's Update panel come from the matching section here.
 
+## v2.5.0 — a proper Mac menu bar app
+
+Smart Cal now follows Apple's conventions for menu bar apps more closely:
+- **A popover, like the Mac's own.** The panel has the system's popover glass and a small arrow pointing at the menu bar item. Turn it off in Settings → Look if you prefer a plain panel
+- **Narrower by default** (one column, 380 pt), like Control Center and other menu bar items. The wide month-and-agenda layout is still in Settings → Look → Layout, and the week window (⌘⇧W) is there for the big picture. Everyone moves to the narrow layout once
+- **Calmer text:** today's date is 17 pt instead of 22, day headings 15 pt
+- **A shorter menu bar item:** the new default style, *Icon + time*, shows the Smart Cal icon and "2h". A title is optional (Settings → Menu bar). If you used the old default, you've been moved to it once
+- **The extras live in a "Today" line** under the AI box, closed by default: weather, the greeting, countdowns, the weekly recap and tips. The line shows the gist ("☀️ 24° · Ali's birthday in 6 days"); click to open it. It remembers whether you left it open
+- **Event cards slide down from the top** like Mac sheets, as tall as what's in them
+- **Native controls:** pop-up menus and switches are drawn by macOS
+- **Keyboard:** ⌘. cancels like Esc; Return saves the edit form; Return never confirms a Delete
+- **Settings** has a fixed width and changes height to fit each pane, like the Mac's own Settings windows
+- **One way to add:** ⌘N (on the selected day, if you picked one) or the AI box. The + on every day and double-click-to-type are gone
+- **Open at Login** (renamed from "Start at login") — it's the standard macOS login item, so it's listed in System Settings → General → Login Items
+
 ## v2.4.6
 
 - **The event card and the edit form are only as tall as what's in them.** They open as a card in the middle of the panel, over a dimmed background, instead of filling the whole panel with empty space. Click beside the event card to close it; the edit form stays open until you press Cancel or Esc, so nothing you typed is lost. The edit form no longer has a second Cancel at the top

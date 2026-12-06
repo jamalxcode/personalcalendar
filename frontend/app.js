@@ -188,13 +188,9 @@ function fillMonth(grid, first, events, main) {
       cell.append(w);
     }
     cell.onclick = () => openDay(d);
-    if (!SETTINGS_WIN) { const plus = el("span", "add-plus", "+"); plus.title = "Add something this day"; plus.onclick = (ev) => { ev.stopPropagation(); prefillDay(d); }; cell.append(plus); }
-    cell.ondblclick = () => {
-      if (drafts.length) { moveDraftsTo(d); return; } // an event is waiting: move it, don't type into the box
-      const q = $("quick");
-      q.value = `${q.value ? q.value + " " : ""}on ${d.toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" })} `;
-      q.focus();
-    };
+    // one way to add (v2.5): ⌘N or the AI box — no + on each day, no double-click to type.
+    // An event waiting to be added can still be moved by double-clicking a day.
+    cell.ondblclick = () => { if (drafts.length) moveDraftsTo(d); };
     grid.append(cell);
   }
 }
@@ -683,7 +679,7 @@ function renderList() {
   }
   renderGroups(list, all, { now, showPast: false, spread: true });
   if (all.filter((e) => !e.holiday).length < 3) list.append(syncHint());
-  renderRecap(list);
+  renderRecapInExtras();
 }
 
 // Groups events by day; holidays become small tags on the day header (unless shown as rows).
@@ -710,7 +706,7 @@ function renderGroups(list, events, { now, showPast, spread, dayOnly, from }) {
     const right = el("span", "count", timed ? `${timed} event${timed > 1 ? "s" : ""}` : "");
     const wxc = weatherChip(g.d);
     if (wxc) right.prepend(wxc);
-    head.append(headTitle(dayHead(g.d)), addDayBtn(g.d), right);
+    head.append(headTitle(dayHead(g.d)), right);
     list.append(head);
     if (g.hols.length) list.append(holidayTags(g.hols));
     for (const e of g.items) list.append(eventRow(e, now));
@@ -1366,7 +1362,7 @@ function renderSideDay(fresh) {
   body.append(more);
   if (keep != null) body.scrollTop = keep;
   body.onscroll = () => { if (body.scrollTop + body.clientHeight > body.scrollHeight - 240) loadMoreSide(); };
-  if (isToday) renderRecap(body); // end of the week: the recap card on top of the agenda
+  if (isToday) renderRecapInExtras(); // end of the week: the recap waits in the Today section
   renderUpNext();
   // a short list: fill the column straight away
   if (body.scrollHeight <= body.clientHeight + 40) loadMoreSide();
@@ -1388,7 +1384,8 @@ function renderToday() {
   const brand = document.querySelector(".brand");
   ["dawn", "day", "golden", "evening", "night"].forEach((k) => brand.classList.toggle("tod-" + k, k === tod));
   const w = typeof weatherFor === "function" && S.weather ? weatherFor(now) : null;
-  $("todayWx").textContent = w ? ` ${WX(w.code)} ${Math.round(w.max)}°` : "";
+  $("todayWx").textContent = "";
+  renderExtras();
   const hj = hijriText(now, LANG);
   const greet = $("greetText") ? $("greetText").textContent : "";
   $("todayLine").title = [hj, greet].filter(Boolean).join(" — ");
@@ -1396,7 +1393,7 @@ function renderToday() {
   // long dates ("Wednesday 30 September 2026") or a bigger text size: shrink a little rather than cut it off
   const line = $("todayLine");
   line.style.fontSize = "";
-  for (let px = 22; px > 15 && line.scrollWidth > line.clientWidth; px--) line.style.fontSize = px - 1 + "px";
+  for (let px = 17; px > 13 && line.scrollWidth > line.clientWidth; px--) line.style.fontSize = px - 1 + "px";
   // roll over at midnight even if the panel stays open
   clearTimeout(todayTimer);
   const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
@@ -1465,6 +1462,7 @@ function applyState(st) {
   checkDayClear();
   document.documentElement.style.setProperty("--z", String((S.textSize || 100) / 100));
   document.body.style.zoom = String((S.textSize || 100) / 100);
+  if (!SETTINGS_WIN && !QUICK_WIN) document.body.classList.toggle("popover", S.glass !== false);
   renderToday(); // after the zoom, so the fit check measures the real width
   if (drafts.length) renderDrafts();
   if (!$("settings").classList.contains("hidden")) renderGoogleBox();
@@ -1537,6 +1535,7 @@ function weatherFor(d) {
   return S.weather.find((w) => w.date === k) || null;
 }
 function weatherChip(d) {
+  return null; // v2.5: weather lives in the Today section, not on every day heading
   const w = weatherFor(d);
   if (!w) return null;
   const c = el("span", "wx-chip", `${WX(w.code)} ${Math.round(w.max)}°`);
@@ -1605,7 +1604,7 @@ let celebratingUntil = 0;
 function renderMascot() {
   const box = $("greet");
   const hr = new Date().getHours();
-  const show = playful() && ((hr >= 5 && hr < 12) || Date.now() < celebratingUntil);
+  const show = playful() || Date.now() < celebratingUntil; // inside the Today section (v2.5)
   box.classList.toggle("hidden", !show);
   if (playful() && $("greetText").textContent) $("todayLine").title = $("greetText").textContent;
   if (!show) return;
@@ -1651,6 +1650,7 @@ function daysUntil(d) {
 function renderCountdowns() {
   const box = $("countdowns");
   box.innerHTML = "";
+  if (typeof renderExtras === "function") setTimeout(renderExtras, 0);
   const list = (S.countdowns || []).filter((c) => daysUntil(new Date(c.start)) >= 0);
   if (!list.length || listMode !== "upcoming") return;
   for (const c of list) {
@@ -2419,7 +2419,19 @@ function showTab(tab) {
     const name = b ? b.textContent : "Settings";
     document.querySelector("#settings header.top .month-title").textContent = name;
     document.title = name;
+    fitSettingsWindow();
   }
+}
+// the Settings window is as tall as the pane (no empty space, no scrolling unless the screen is short)
+function fitSettingsWindow() {
+  if (!SETTINGS_WIN) return;
+  requestAnimationFrame(() => {
+    const sb = document.querySelector(".settings-body");
+    if (!sb) return;
+    const z = parseFloat(document.body.style.zoom || "1") || 1;
+    const h = Math.ceil((sb.getBoundingClientRect().top + sb.scrollHeight + 2) * z);
+    if (Math.abs(h - (fitSettingsWindow.last || 0)) > 2) { fitSettingsWindow.last = h; go("SetSettingsHeight", h).catch(() => {}); }
+  });
 }
 
 function slotLabel(s) {
@@ -2731,22 +2743,6 @@ function showTip() {
   try { localStorage.setItem("tipsSeen", JSON.stringify(seen)); } catch (_) {}
 }
 
-// "+" next to a day: start an event on that day (or move a waiting one there)
-function addDayBtn(d) {
-  const b = el("button", "add-day", "+");
-  b.title = `Add something on ${d.toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "short" })}`;
-  b.setAttribute("aria-label", b.title);
-  b.onclick = (ev) => { ev.stopPropagation(); prefillDay(d); };
-  return b;
-}
-function prefillDay(d) {
-  if (drafts.length) { moveDraftsTo(d); return; }
-  const q = $("quick");
-  q.value = `on ${d.toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" })} `;
-  growQuick();
-  q.focus();
-  q.setSelectionRange(q.value.length, q.value.length);
-}
 
 // events typed into the AI box but not added yet (Confirm before adding is on)
 function pendingBox(list) {
@@ -3033,6 +3029,7 @@ async function loadSettings(tab) {
   $("sQuickKey").value = settingsCache.quickHotkey || "off";
   $("sBackupModel").value = settingsCache.backupModel || "";
   $("sDense").checked = !!settingsCache.denseRows;
+  $("sGlass").checked = settingsCache.glass !== false;
   $("sBackupKey").value = "";
   const bh = settingsCache.backupKeyHint || "";
   $("backupSaved").classList.toggle("hidden", !bh);
@@ -3042,7 +3039,7 @@ async function loadSettings(tab) {
   $("sBrief").value = settingsCache.briefTime || "off";
   $("sBeta").checked = !!settingsCache.betaUpdates;
   $("sTextSize").value = String(settingsCache.textSize || 100);
-  $("sLayout").value = settingsCache.layout || "wide";
+  $("sLayout").value = settingsCache.layout || "compact";
   const tl = $("sTodoList"); tl.innerHTML = "";
   const dflt = el("option", "", "Default list"); dflt.value = ""; tl.append(dflt);
   (settingsCache.todoLists || []).forEach((l) => { const o = el("option", "", l.name); o.value = l.id; tl.append(o); });
@@ -3061,6 +3058,12 @@ async function loadSettings(tab) {
   loadingSettings = false;
   if (tab === "ai") focusAI();
   if (tab === "about-check") checkUpdate();
+  fitSettingsWindow();
+  if (SETTINGS_WIN && !loadSettings.watching) { // panes change height as things load (key checks, calendars)
+    loadSettings.watching = true;
+    const ro = new ResizeObserver(() => fitSettingsWindow());
+    document.querySelectorAll(".settings-body > *").forEach((g) => ro.observe(g));
+  }
 }
 
 let showSetupDetails = false;
@@ -3169,6 +3172,7 @@ async function saveSettings(silent) {
     backupKey: silent ? "" : backupKeyPayload || $("sBackupKey").value.trim(), // like the main key: saved on Enter/paste only
     backupModel: $("sBackupModel").value.trim(),
     denseRows: $("sDense").checked,
+    glass: $("sGlass").checked,
     clockMode: $("sClock").value,
     language: $("sLang").value,
     showInDock: $("sDock").checked,
@@ -3307,9 +3311,19 @@ function wire() {
     const inSettings = !$("settings").classList.contains("hidden");
     const sheetOpen = !$("sheet").classList.contains("hidden");
     const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement && document.activeElement.tagName);
-    if (ev.key === "Escape") {
+    // Mac keys for dialogs: Esc or ⌘. cancels, Return does the default (blue) button
+    const confirmOpen = !$("confirm").classList.contains("hidden");
+    if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing && !ev.metaKey) {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (confirmOpen) return; // a "Delete?" question: Return never deletes (Apple: Cancel is the safe default)
+      if (sheetOpen && tag === "INPUT" && $("sheet").querySelector(".edit-form")) {
+        const save = $("sheet").querySelector(".sheet-actions .btn.primary");
+        if (save) { ev.preventDefault(); save.click(); return; }
+      }
+    }
+    if (ev.key === "Escape" || (ev.metaKey && ev.key === ".")) {
       ev.preventDefault();
-      if (!$("confirm").classList.contains("hidden")) { $("confirmNo").click(); return; }
+      if (confirmOpen) { $("confirmNo").click(); return; }
       if (sheetOpen) { closeSheet(); return; }
       if (inSettings) { closeSettings(); return; }
       if (drafts.length || aiResult) { clearDrafts(); return; }
@@ -3370,6 +3384,15 @@ function wire() {
   Events.On("ui:view", (ev) => { if (!SETTINGS_WIN && !QUICK_WIN && ["year", "month", "week", "day"].includes(ev.data)) setView(ev.data); });
   // text sent from another app (Services → Add to Smart Cal): put it in the AI box and send it
   Events.On("ui:ask", (ev) => { if (SETTINGS_WIN || QUICK_WIN || !ev.data) return; $("quick").value = String(ev.data); growQuick(); submitQuick(); });
+  // the panel as a popover: glass from macOS, and an arrow tinted like the panel at the menu bar item
+  Events.On("ui:arrow", (ev) => {
+    if (SETTINGS_WIN || QUICK_WIN || !ev.data) return;
+    const d = ev.data, z = parseFloat(document.body.style.zoom || "1") || 1;
+    document.body.classList.toggle("popover", !!d.on);
+    document.body.classList.toggle("has-arrow", !!d.on && d.x >= 0);
+    document.documentElement.style.setProperty("--arrow-x", (d.x / z) + "px");
+    document.documentElement.style.setProperty("--arrow-h", (d.h / z) + "px");
+  });
   Events.On("ui:today", () => { if (!SETTINGS_WIN && !QUICK_WIN) $("todayBtn").click(); });
   $("checkUpdBtn").onclick = checkUpdate;
   $("installUpdBtn").onclick = installUpdate;
@@ -3437,9 +3460,8 @@ function wire() {
   });
   $("mascot").onclick = mascotPoke;
   $("greetText").onclick = () => $("greetText").classList.toggle("open");
-  $("recapBtn").onclick = () => {
-    if (isWide()) { const b = document.querySelector("#sideDay .side-body"); if (b) { b.querySelectorAll(".recap").forEach((x) => x.remove()); renderRecap(b, true); b.scrollTo({ top: 0, behavior: "smooth" }); } return; }
-    if (listMode !== "upcoming") closeDay(); const l = $("list"); l.querySelectorAll(".recap").forEach((x) => x.remove()); renderRecap(l, true); $("scroll").scrollTo({ top: 0, behavior: "smooth" }); };
+  $("recapBtn").onclick = () => { const x = $("extras"); x.classList.remove("hidden"); x.open = true; renderRecapInExtras(true); };
+  setupExtras();
   window.addEventListener("focus", () => { if ($("settings").classList.contains("hidden")) $("quick").focus(); });
 
   // keep countdowns fresh while open
@@ -3581,7 +3603,7 @@ setTimeout(pushLabelEmojis, 1500);
 
 // ======================= Menu bar settings =======================
 const MB_STYLES = [
-  ["compact", "Compact", "emoji · countdown · word"], ["minimal", "Minimal", "emoji · countdown"],
+  ["icontime", "Icon + time", "the Mac way · title optional"], ["compact", "Compact", "emoji · countdown · word"], ["minimal", "Minimal", "emoji · countdown"],
   ["countdown", "Countdown + title", ""], ["time", "Time + title", ""], ["full", "Full", "the original style"],
   ["today", "Today only", "nothing for tomorrow+"], ["lasthour", "Last hour only", "icon until 60 min before"],
   ["date", "Date", ""], ["datecompact", "Date + compact", ""], ["icon", "Icon only", "dot before meetings"],
@@ -3641,6 +3663,7 @@ function barLabel(c, e, now) {
     if (ok && !(c.barHideInMeeting && d <= 0)) {
       let title = c.barTitle, mode = c.barTime, emoji = c.barEmoji;
       if (c.menuBarStyle === "minimal") title = "none";
+      if (c.menuBarStyle === "icontime") { emoji = false; if (title === "word") title = "none"; }
       if (c.menuBarStyle === "countdown") { emoji = false; mode = "countdown"; if (title === "word") title = "full"; }
       if (c.menuBarStyle === "time") { emoji = false; mode = "clock"; if (title === "word") title = "full"; }
       const p = [];
@@ -3663,9 +3686,10 @@ function barLabel(c, e, now) {
   return part;
 }
 
-function mbBar(label, dark) {
+function mbBar(label, dark, style = mb.menuBarStyle) {
   const b = el("div", "mb-bar" + (dark ? " dark" : ""));
-  if (!label) { const i = el("img"); i.src = "icon.png"; b.append(i); } else b.append(label);
+  if (!label || style === "icontime") { const i = el("img"); i.src = "icon.png"; b.append(i); }
+  if (label) b.append(label);
   return b;
 }
 
@@ -3686,7 +3710,7 @@ function renderMenuBarSettings() {
     const o = el("button", "mb-opt" + (mb.menuBarStyle === id ? " sel" : ""));
     const nm = el("span", "mb-name", label);
     if (sub) nm.append(el("small", "", sub));
-    o.append(el("span", "mb-radio"), nm, mbBar(barLabel({ ...mb, menuBarStyle: id }, states[1][1], now)));
+    o.append(el("span", "mb-radio"), nm, mbBar(barLabel({ ...mb, menuBarStyle: id }, states[1][1], now), false, id));
     o.onclick = () => { mb.menuBarStyle = id; renderMenuBarSettings(); };
     opts.append(o);
   }
@@ -3704,7 +3728,9 @@ function renderMenuBarSettings() {
 // ======================= Mac conventions =======================
 // ⌘N: new event at the next full hour
 function newEventNow() {
+  // on the selected day (if one is picked and it isn't in the past), else the next hour today
   const s = new Date(); s.setMinutes(0, 0, 0); s.setHours(s.getHours() + 1);
+  if (selectedDay && startOfDay(selectedDay) > startOfDay(new Date())) { s.setFullYear(selectedDay.getFullYear(), selectedDay.getMonth(), selectedDay.getDate()); s.setHours(9); }
   const def = S.defaultCalendar || ((S.calendars || []).find((x) => x.primary) || {}).id || "";
   renderEdit({ title: "", start: s.toISOString(), end: new Date(+s + 36e5).toISOString(), allDay: false, location: "", notes: "", calendarId: def, color: "" }, "new");
 }
@@ -3769,3 +3795,45 @@ new MutationObserver(() => {
   requestAnimationFrame(() => { labelPending = false; labelIconButtons(); });
 }).observe(document.body, { childList: true, subtree: true });
 labelIconButtons();
+
+// ---------- the Today section (v2.5): weather, greeting, countdowns, the weekly recap and tips ----------
+// Closed by default so the panel stays calm; the line itself says what's inside.
+function setupExtras() {
+  if (SETTINGS_WIN || QUICK_WIN) return;
+  const body = $("extrasBody"), x = $("extras");
+  body.append($("greet"), $("countdowns"), $("tipBar"));
+  const wk = el("button", "link-btn small extras-week", tr("This week"));
+  wk.onclick = () => renderRecapInExtras(true);
+  body.append(wk);
+  $("recapBtn").classList.add("hidden"); // it's in the section now
+  let open = false;
+  try { open = localStorage.getItem("extrasOpen") === "1"; } catch (_) {}
+  x.open = open;
+  x.addEventListener("toggle", () => {
+    try { localStorage.setItem("extrasOpen", x.open ? "1" : "0"); } catch (_) {}
+    if (x.open) { renderMascot(); renderCountdowns(); }
+  });
+  renderExtras();
+}
+let recapInExtras = false;
+function renderRecapInExtras(force = false) {
+  const body = $("extrasBody");
+  if (!body) return;
+  if (!force && (recapInExtras || !recapDue())) return;
+  body.querySelectorAll(".recap").forEach((r) => r.remove());
+  recapInExtras = true;
+  renderRecap(body, true).then(() => renderExtras());
+  renderExtras();
+}
+function renderExtras() {
+  const x = $("extras"), info = $("extrasInfo");
+  if (!x || SETTINGS_WIN || QUICK_WIN) return;
+  const now = new Date(), parts = [];
+  const w = typeof weatherFor === "function" && S.weather ? weatherFor(now) : null;
+  if (w) parts.push(`${WX(w.code)} ${Math.round(w.max)}°`);
+  const cds = (S.countdowns || []).filter((c) => daysUntil(new Date(c.start)) >= 0).sort((a, b) => new Date(a.start) - new Date(b.start));
+  if (cds.length) { const n = daysUntil(new Date(cds[0].start)); parts.push(`${cds[0].title} ${n === 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days"}`); }
+  if ($("extrasBody").querySelector(".recap")) parts.push(tr("Your week"));
+  info.textContent = parts.length ? "· " + parts.join(" · ") : "";
+  x.classList.toggle("hidden", !(playful() || parts.length));
+}

@@ -16,6 +16,17 @@ Things worth doing that haven't been done yet. Pick by number, like the critique
 
 All 17: shorter top, Week/Day in the right column, scroll-to-day, + to add, tips, Advanced models · agenda keyboard, compact rows, AI history, Services menu, no refresh button, ⌥-click quick add · time-of-day tint, small wins, weekly recap vs last week, local occasions with Ramadan times, countdown rings. (Idea 10 above — Hijri dates and occasions — is partly done: occasions and the Hijri date on hover.)
 
+## From the Mac menu bar review (6 Dec 2026, not picked yet)
+
+1. **A template menu bar icon** (monochrome, adapts to light, dark and tinted menu bars).
+9. **Sparkle-style update window** instead of the banner in the panel.
+10. Developer ID signing and notarization (same as idea 1 above).
+12. **Fewer emoji in working UI** (rows, menu bar, alerts); SF Symbols instead, emoji only in Playful mode.
+13. **A shorter right-click menu:** Open, New Event, Settings…, About, Check for Updates…, Quit.
+14. **Never open the panel by itself** (after updates or at login); a notification instead.
+17. **Join / Snooze / Running late through macOS's notification actions** (UNUserNotificationCenter) rather than web workarounds.
+18. **VoiceOver labels on every row** ("Dentist, 3 PM, tomorrow, Personal") and keyboard reordering.
+
 ## Ideas that came up along the way
 
 - **Drag to move in the agenda** (the wide layout's right column) — right-click covers it today; dragging an event onto another day in the month would be natural.

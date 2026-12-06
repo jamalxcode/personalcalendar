@@ -13,37 +13,39 @@ How Smart Cal looks and behaves. New UI follows these; when a rule changes, chan
 - **Mac keyboard symbols** in text: ⌃ ⌥ ⇧ ⌘ in that order ("⌃⌥C"), never "ctrl+alt+c".
 - **Standard menus.** The menu bar item's right-click menu in Apple's order (About · Check for Updates · Settings · … · Help · Quit). The app menu bar (when shown in the Dock): Smart Cal · File · Edit · View · Window · Help, with the usual shortcuts.
 - **Standard About panel**, not a custom window.
+- **Native controls:** pop-up menus and switches are drawn by macOS (no custom styling on `select`; switches are `<input type="checkbox" switch>`).
+- **A short menu bar item:** the default is the icon plus the time ("2h"); a title is optional.
 
 ## 2. Windows
 
 | Window | Rules |
 |---|---|
-| **Panel** | Drops down under the menu bar item (centred when macOS hides the item). Wide layout 760 pt, compact 380 pt; shrinks to fit the screen; text size scales it. Closes when you click elsewhere or press Esc — so whenever Smart Cal opens it on its own, it activates itself first. |
-| **Settings** | Its own window, toolbar tabs, titled after the selected pane (Calendar, AI, Look…). Saves as you change things — no Save or Done button; closes with the red button or ⌘W. Secret fields save only on Enter or paste, never half-typed. |
+| **Panel** | A popover: the system's popover glass and an arrow pointing at the menu bar item (Settings → Look can turn both off); centred, without an arrow, when macOS hides the item. Standard 380 pt, one column; wide 760 pt as an option; shrinks to fit the screen; text size scales it. Closes when you click elsewhere or press Esc — so whenever Smart Cal opens it on its own, it activates itself first. |
+| **Settings** | Its own window, toolbar tabs, titled after the selected pane (Calendar, AI, Look…). Fixed width; the height fits each pane. Saves as you change things — no Save or Done button; closes with the red button or ⌘W. Secret fields save only on Enter or paste, never half-typed. |
 | **Week** | A normal resizable window (⌘⇧W); remembers its size and place. |
-| **Event card / edit form** | A card over the dimmed panel, as tall as its content (scrolls only when it can't fit). Click beside it closes the event card; the edit form closes only with Cancel or Esc. |
+| **Event card / edit form** | A sheet that slides down from the top edge of the panel, as tall as its content (scrolls only when it can't fit). Click beside it closes the event card; the edit form closes only with Cancel or Esc. |
 | **Quick add** | A floating box in the middle of the screen (⌃⌥N), only the AI box; grows and shrinks with its content; closes after adding, on Esc, or on a click elsewhere; ⌘↩ opens the panel. |
 
 ## 3. The panel, top to bottom
 
-1. **Today's date**, 22 pt bold, full width: weekday in the highlight colour, day and month, the year muted, today's weather small at the end — "**Friday** 13 November 2026 ☀️ 24°". A soft tint behind it follows the time of day (dawn, day, golden hour, evening, night; none with Increase Contrast). The Hijri date and the greeting are in its tooltip. Shrinks (to 15 pt at most) rather than being cut off. On occasions a line under it: "🇰🇼 Happy National Day!", "🌙 Ramadan Kareem · day 12 · Iftar 17:47 · Suhoor ends 4:54".
+1. **Today's date**, 17 pt bold, full width: weekday in the highlight colour, day and month, the year muted — "**Friday** 13 November 2026". A soft tint behind it follows the time of day (dawn, day, golden hour, evening, night; none with Increase Contrast). The Hijri date and the greeting are in its tooltip. Shrinks (to 13 pt at most) rather than being cut off. On occasions a line under it: "🇰🇼 Happy National Day!", "🌙 Ramadan Kareem · day 12 · Iftar 17:47 · Suhoor ends 4:54".
 2. **Update banner** when a newer version exists ("Smart Cal vX is available · Update now"), or the green **"✓ Updated to vX — all good"** once after an update.
 3. **The AI box** — one line when empty, growing up to five lines with what you type — with the "working" line and, when the AI couldn't do it, the **reason**, both under the box.
 4. **The preview** of what the AI understood (when there is one), with "Not added yet · Cancel · Add".
-5. **A one-line greeting** — Playful mode, 5:00–12:00 only (click to read it all).
+5. **The Today line** — "› Today · ☀️ 24° · Ali's birthday in 6 days", closed by default: weather, greeting and mascot, countdowns, the weekly recap, tips and "This week". The panel stays calm; the extras are one click away.
 6. **Wide layout:** left — the month (or Year), countdowns, the to-dos (framed in the highlight colour) and, when there's room below them, the next month; right — the agenda (Month/Year), the week as lines (Week) or the day's timeline (Day). **Compact:** the month or a week strip, to-dos and the upcoming list in one column.
 7. **A tip** (one per opening, each shown once) just above the bottom line.
-8. **The bottom line:** shortcut hint · This week · version (or "· Update to vX", clickable) · ⚙ settings · ⏻ quit. No refresh button (it refreshes itself; ⌘R). Never wraps: in the narrow layout the shortcut hint gives way.
+8. **The bottom line:** shortcut hint · version (or "· Update to vX", clickable) · ⚙ settings · ⏻ quit. No refresh button (it refreshes itself; ⌘R). Never wraps: in the narrow layout the shortcut hint gives way.
 
 ## 4. Lists and the agenda
 
-- **Headings are as big as the date** (22 pt; 19 pt in narrow side columns): day name bold, the date part muted — "**Today** · Thu 12 Nov" — "Today" in the highlight colour. They stay pinned while you scroll through their day. Counts and weather stay small, on the right.
+- **Headings are as big as the date** (15 pt; the date is 17 pt): day name bold, the date part muted — "**Today** · Thu 12 Nov" — "Today" in the highlight colour. They stay pinned while you scroll through their day. Counts stay small, on the right; weather is in the Today line, not on headings.
 - **The agenda** starts today (or the clicked day) and runs on, loading two more weeks as you near the end (up to a year). Empty days are skipped, except the first.
 - **Up next** is a highlight on the next event's row with a pill: "Up next · in 26m · leave by 8:25", or "Now · 20m left".
 - **The now line** (red, "Now · 10:42") sits between today's finished events (dimmed) and what's left.
 - **Events waiting to be added** show in their day with a dashed outline and an Add button, and their day gets a dashed ring in the month.
 - **Holidays** are small tags under the day heading, not rows (unless you choose rows).
-- **+** appears on a day heading (and a month day) on hover. Clicking a day already in the agenda scrolls to it and flashes its heading.
+- **One way to add:** ⌘N or the AI box — no + on days. Clicking a day already in the agenda scrolls to it and flashes its heading.
 - **Compact rows** (setting): one line per event — time and title; place, end time and calendar hidden.
 - **The to-do list** has a border in the highlight colour so it stands out between the calendars.
 - **The extra month** under the to-dos appears only if it fits without scrolling; it's never squeezed in.
@@ -84,6 +86,7 @@ How Smart Cal looks and behaves. New UI follows these; when a rule changes, chan
 - **Global shortcuts only for opening Smart Cal:** ⌃⌥C (panel) and ⌃⌥N (quick add), both changeable. Never steal common app shortcuts (⌘W, ⌘N, ⌘⇧W…) globally, and avoid ⌃⌥Space (it switches keyboard languages).
 - **In the panel:** ⌘N new · ⌘Z / ⌘⇧Z undo/redo · ⌘1–4 views · ⌘F or / search · ⌘R refresh · ⌘T today · ⌘, settings · ⌘W close · ⌘Q quit · ? help · ↑↓ ↩ ⌫ in the agenda or list, then T tomorrow · E edit · Space open · ← → days · ↑ in the AI box = what you typed before.
 - **The mouse:** ⌥-click the menu bar item = quick add; right-click any event or to-do = reschedule menu.
+- **Dialogs:** ⌘. cancels like Esc; Return saves the edit form; Return never confirms a Delete.
 - **Esc steps back** one level at a time: menu → confirm → event card → settings → preview → typed text → search → day → close the panel.
 
 ## 10. Checking the interface

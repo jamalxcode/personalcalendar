@@ -69,7 +69,7 @@ a:hover { text-decoration: underline; }
 /* the first thing you see: today's date */
 .today-line {
   min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  font-size: 22px; font-weight: 700; letter-spacing: -.3px; line-height: 1.2; font-variant-numeric: tabular-nums;
+  font-size: 17px; font-weight: 700; letter-spacing: -.2px; line-height: 1.25; font-variant-numeric: tabular-nums;
 }
 .today-dow { color: var(--accent); }
 .today-year { color: var(--muted); font-weight: 500; }
@@ -175,9 +175,7 @@ a:hover { text-decoration: underline; }
 .draft-when { color: var(--accent); font-weight: 600; font-size: 12px; margin-top: 3px; }
 .draft-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
 .draft-cal { margin-top: 8px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-.draft-cal select {
-  border: 0; border-radius: 6px; padding: 2px 6px; background: var(--input); outline: 0; font-size: 12px;
-}
+.draft-cal select { font-size: 12px; }
 .draft-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
 /* ---------- buttons ---------- */
@@ -276,10 +274,11 @@ a:hover { text-decoration: underline; }
 .group-title .small { font-weight: 400; margin-left: 4px; }
 .field { display: flex; align-items: center; gap: 10px; }
 .field span { width: 70px; color: var(--muted); font-size: 12px; flex: none; }
-.field input, .field select {
+.field input {
   flex: 1; height: 28px; border-radius: 7px; border: 0; padding: 0 8px; outline: 0;
   background: var(--input); box-shadow: inset 0 0 0 .5px var(--line);
 }
+.field select { flex: 1; min-width: 0; }
 .field input:focus { box-shadow: 0 0 0 2px var(--accent-soft), inset 0 0 0 1px var(--accent); }
 .check { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
 .check input { accent-color: var(--accent); }
@@ -440,23 +439,22 @@ a:hover { text-decoration: underline; }
 .ev { cursor: default; }
 
 /* ---------- event sheet (details / edit) ---------- */
-/* a card as tall as what's in it (v2.4.6), centred over a dimmed panel — not a full-height page */
+/* a Mac sheet (v2.5): slides down from the top edge of the panel, as tall as what's in it */
 .sheet {
-  position: absolute; inset: 0; margin: auto; z-index: 15; display: flex; flex-direction: column;
-  width: min(540px, calc(100% - 24px)); height: fit-content; max-height: calc(100% - 24px);
-  background: var(--sheet); border-radius: 14px; overflow: hidden;
-  box-shadow: 0 0 0 .5px var(--line), 0 18px 50px rgba(0, 0, 0, .28);
-  animation: sheetIn .16s ease-out;
+  position: absolute; top: 0; left: 0; right: 0; margin: 0 auto; z-index: 15; display: flex; flex-direction: column;
+  width: min(540px, calc(100% - 16px)); max-height: calc(100% - 16px);
+  background: var(--sheet); border-radius: 0 0 12px 12px; overflow: hidden;
+  box-shadow: 0 0 0 .5px var(--line), 0 12px 36px rgba(0, 0, 0, .26);
+  animation: sheetDown .2s ease-out;
 }
-.sheet-scrim { position: absolute; inset: 0; z-index: 14; background: rgba(0, 0, 0, .22); animation: fadeIn .16s ease-out; }
+.sheet-scrim { position: absolute; inset: 0; z-index: 14; background: rgba(0, 0, 0, .08); }
 .sheet.hidden + .sheet-scrim { display: none; }
-@keyframes sheetIn { from { transform: translateY(8px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-color-scheme: dark) { .sheet-scrim { background: rgba(0, 0, 0, .45); } }
+@keyframes sheetDown { from { transform: translateY(-100%); } to { transform: none; } }
+@media (prefers-color-scheme: dark) { .sheet-scrim { background: rgba(0, 0, 0, .25); } }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 4px; }
 .sheet-dot { width: 12px; height: 12px; border-radius: 4px; }
 .sheet-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 2px 16px 12px; }
-.sheet-title { font-size: 20px; font-weight: 750; letter-spacing: -.3px; line-height: 1.2; -webkit-user-select: text; user-select: text; }
+.sheet-title { font-size: 17px; font-weight: 750; letter-spacing: -.3px; line-height: 1.2; -webkit-user-select: text; user-select: text; }
 .sheet-when { color: var(--accent); font-weight: 600; margin-top: 6px; }
 .sheet-rows { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; }
 .sheet-row {
@@ -503,11 +501,11 @@ a:hover { text-decoration: underline; }
 }
 .sheet-kicker { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--accent); margin: 4px 0 8px; }
 .edit-form { display: flex; flex-direction: column; gap: 10px; }
-.edit-form input, .edit-form select, .edit-form textarea {
+.edit-form input:not([type="checkbox"]), .edit-form textarea {
   border: 0; outline: 0; border-radius: 8px; padding: 6px 9px; background: var(--input);
   box-shadow: inset 0 0 0 .5px var(--line); font-size: 13px;
 }
-.edit-form input:focus, .edit-form textarea:focus, .edit-form select:focus { box-shadow: 0 0 0 2px var(--accent-soft), inset 0 0 0 1px var(--accent); }
+.edit-form input:focus, .edit-form textarea:focus { box-shadow: 0 0 0 2px var(--accent-soft), inset 0 0 0 1px var(--accent); }
 .edit-form .f-title { font-size: 17px; font-weight: 700; padding: 8px 10px; }
 .f-grid { display: grid; grid-template-columns: 70px 1fr; gap: 8px 10px; align-items: center; font-size: 12px; }
 .f-grid > span { color: var(--muted); }
@@ -861,10 +859,8 @@ a:hover { text-decoration: underline; }
 .seg { display: inline-flex; background: var(--faint); padding: 2px; border-radius: 7px; flex-shrink: 0; }
 .seg button { padding: 3px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; color: var(--muted); }
 .seg button.on { background: var(--card-hover); color: var(--fg); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
-input.switch { appearance: none; width: 32px; height: 19px; border-radius: 10px; background: rgba(120, 120, 128, .32); position: relative; transition: background .15s; flex-shrink: 0; }
-input.switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: left .15s; }
-input.switch:checked { background: #34c759; }
-input.switch:checked::after { left: 15px; }
+/* switches: WebKit draws the real macOS switch for <input type="checkbox" switch> (macOS 14.4+) */
+input.switch { flex-shrink: 0; accent-color: var(--accent); }
 .tabs button { font-size: 11.5px; white-space: nowrap; }
 
 /* ======================= v2.0: Settings window ======================= */
@@ -969,7 +965,7 @@ body.more-contrast .day.has .num { box-shadow: inset 0 0 0 1.5px var(--fg); }
 /* list headings ("To-do", "Today · Thu 12 Nov") at the size of today's date at the top */
 .head-title {
   flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  font-size: 22px; font-weight: 700; letter-spacing: -.3px; line-height: 1.2; color: var(--fg);
+  font-size: 15px; font-weight: 700; letter-spacing: -.1px; line-height: 1.25; color: var(--fg);
 }
 .head-sub { color: var(--muted); font-weight: 500; }
 .day-head.is-today .head-title { color: var(--accent); }
@@ -993,7 +989,7 @@ body.wide .side-day { display: flex; flex-direction: column; min-width: 0; min-h
 .side-label { flex: 1; font-size: 11.5px; font-weight: 600; color: var(--muted); }
 .side-more { text-align: center; font-size: 11.5px; }
 .side-head { display: flex; align-items: center; gap: 4px; padding: 8px 0 6px; flex: none; }
-.side-head .head-title { font-size: 19px; }
+.side-head .head-title { font-size: 15px; }
 .side-head.is-today .head-title { color: var(--accent); }
 .side-head.is-today .head-sub { color: var(--muted); }
 .side-head .pill-btn { flex: none; }
@@ -1157,3 +1153,34 @@ body.wide .wide-left #todos:not(:empty) { margin: 0 -2px 12px; }
 .sheet:has(.edit-form) .sheet-head { display: none; }
 .sheet:has(.edit-form) .sheet-body { padding-top: 12px; }
 @keyframes slideIn { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- v2.5: the panel as a popover — glass from macOS, an arrow at the menu bar item ---------- */
+body.popover { --panel: rgba(250, 250, 252, .42); }
+@media (prefers-color-scheme: dark) { body.popover { --panel: rgba(32, 32, 34, .38); } }
+body.popover.more-contrast { --panel: rgba(250, 250, 252, .85); }
+body.popover .shell { margin-top: var(--arrow-h, 10px); height: calc(100vh - var(--arrow-h, 10px)); border: 0; }
+body.popover.has-arrow::before {
+  content: ""; position: fixed; z-index: 60; pointer-events: none; top: 0;
+  left: calc(var(--arrow-x) - 11px); width: 22px; height: calc(var(--arrow-h, 10px) + 1px);
+  background: var(--panel); clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+body.settings-win.popover .shell, body.quick-win.popover .shell { margin-top: 0; height: 100vh; }
+
+/* ---------- v2.5: the Today section (weather, greeting, countdowns, recap, tips) ---------- */
+.extras { margin: 2px 12px 8px; border-radius: 10px; }
+.extras-sum {
+  list-style: none; display: flex; align-items: baseline; gap: 5px; padding: 4px 4px; font-size: 12px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 6px;
+}
+.extras-sum::-webkit-details-marker { display: none; }
+.extras-sum::before { content: "›"; display: inline-block; width: 12px; font-weight: 700; transition: transform .15s; }
+.extras[open] > .extras-sum::before { transform: rotate(90deg); }
+.extras-sum:hover { background: var(--faint); }
+.extras-title { font-weight: 600; color: var(--fg); }
+.extras-info { overflow: hidden; text-overflow: ellipsis; }
+.extras-body { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 2px; }
+.extras-body .greet { padding: 0 2px; }
+.extras-body .countdowns { padding: 0; margin: 0; }
+.extras-body .tip-bar { margin: 0; }
+.extras-body .recap { margin: 0; }
+.extras-week { align-self: flex-start; }

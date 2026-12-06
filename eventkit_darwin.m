@@ -791,3 +791,68 @@ void register_services(void) {
 int option_down(void) {
     return ([NSEvent modifierFlags] & NSEventModifierFlagOption) ? 1 : 0;
 }
+
+// ---- the panel as a popover (v2.5): popover glass, and an arrow pointing at the menu bar item ----
+static NSVisualEffectView *findEffectView(NSView *v) {
+    if ([v isKindOfClass:[NSVisualEffectView class]]) return (NSVisualEffectView *)v;
+    for (NSView *s in v.subviews) { NSVisualEffectView *e = findEffectView(s); if (e) return e; }
+    return nil;
+}
+
+// A popover-shaped mask: rounded rectangle, plus an arrow on top at arrowX (points from the left;
+// < 0 = no arrow). arrowH is left empty above the rectangle either way, so the layout doesn't jump.
+static NSImage *popoverMask(NSSize size, CGFloat arrowX, CGFloat arrowH) {
+    return [NSImage imageWithSize:size flipped:NO drawingHandler:^BOOL(NSRect r) {
+        NSRect body = NSMakeRect(0, 0, r.size.width, r.size.height - arrowH);
+        NSBezierPath *p = [NSBezierPath bezierPathWithRoundedRect:body xRadius:12 yRadius:12];
+        if (arrowX >= 0) {
+            CGFloat top = NSMaxY(body), w = 11;
+            NSBezierPath *a = [NSBezierPath bezierPath];
+            [a moveToPoint:NSMakePoint(arrowX - w, top - 1)];
+            [a curveToPoint:NSMakePoint(arrowX, top + arrowH) controlPoint1:NSMakePoint(arrowX - w / 2, top) controlPoint2:NSMakePoint(arrowX - 2.5, top + arrowH)];
+            [a curveToPoint:NSMakePoint(arrowX + w, top - 1) controlPoint1:NSMakePoint(arrowX + 2.5, top + arrowH) controlPoint2:NSMakePoint(arrowX + w / 2, top)];
+            [a closePath];
+            [p appendBezierPath:a];
+        }
+        [[NSColor blackColor] setFill];
+        [p fill];
+        return YES;
+    }];
+}
+
+// panel_popover shapes the panel window; returns the arrow's x in points (-1 = no arrow:
+// the menu bar item can't be seen, or glass is off).
+double panel_popover(void *win, int on, double arrowH) {
+    __block double ax = -1;
+    onMain(^{
+        NSWindow *w = (__bridge NSWindow *)win;
+        if (!w) return;
+        NSVisualEffectView *fx = findEffectView(w.contentView);
+        if (!on) {
+            if (fx) { fx.maskImage = nil; fx.material = NSVisualEffectMaterialWindowBackground; }
+            [w invalidateShadow];
+            return;
+        }
+        if (!fx) return;
+        w.opaque = NO;
+        w.backgroundColor = [NSColor clearColor];
+        w.hasShadow = YES;
+        fx.material = NSVisualEffectMaterialPopover;
+        fx.blendingMode = NSVisualEffectBlendingModeBehindWindow;
+        fx.state = NSVisualEffectStateActive;
+        // where is the menu bar item?
+        for (NSWindow *s in [NSApp windows]) {
+            if (![NSStringFromClass([s class]) containsString:@"StatusBar"]) continue;
+            if (!findStatusButton(s.contentView) && ![s.contentView isKindOfClass:[NSButton class]]) continue;
+            if (!s.isVisible) break;
+            NSRect sf = s.frame, wf = w.frame;
+            double x = NSMidX(sf) - NSMinX(wf);
+            BOOL below = NSMaxY(wf) <= NSMinY(sf) + 4 && NSMaxY(wf) >= NSMinY(sf) - 40; // panel hangs from the menu bar
+            if (below && x >= 24 && x <= wf.size.width - 24) ax = x;
+            break;
+        }
+        fx.maskImage = popoverMask(fx.bounds.size, ax, arrowH);
+        [w invalidateShadow];
+    });
+    return ax;
+}

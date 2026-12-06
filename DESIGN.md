@@ -20,6 +20,23 @@ technical lessons are in [LESSONS.md](LESSONS.md). The rules that came out of al
 
 ---
 
+## v2.5.0 — Following the Mac's rules for menu bar apps (6 Dec 2026)
+
+**Asked:** "if we were to follow and apply best practices and macOS GUI rules and behavior for menu bar apps for smart cal, what would change? list them out in a numbered list, 20 words per point" → a 20-point list → "do 2 3 4 5 6 7 8 11 15 16 19 20". Not picked: 1 (template icon), 9 (Sparkle-style updates), 10 (Developer ID), 12 (fewer emoji), 13 (shorter menus), 14 (never open uninvited), 17 (native notification actions), 18 (VoiceOver rows) — moved to the ideas list.
+**Decided:**
+- **2 · Menu bar:** a new style, *Icon + time*: the app icon stays and the text is just the countdown or time; a title only if chosen. It's the default now, and anyone on the old default (Compact) moves to it once (`V25Set`).
+- **3 · Narrow:** the standard layout is the 380 pt column; wide stays as an option (it was asked for in v2.2, so it isn't taken away), and everyone moves to narrow once. The week window covers the wide view.
+- **4 · Type:** the date 22 → 17 pt (shrinks to 13), headings 22 → 15 pt, the card title 20 → 17. This reverses the "as big as the date" headings of v2.3, on purpose: the headings are still the same size as the date.
+- **5 + 6 · Popover:** native code (`panel_popover`) switches the window's glass to the popover material and masks it to a rounded shape with an arrow pointing at the menu bar item. The arrow's position goes to the page, which tints the arrow like the panel. No arrow when the item is hidden or the panel is centred. It runs when the panel shows, moves or resizes. A *Glass panel with an arrow* switch in Settings → Look turns it off. Settings is a separate window, so it can always be reached if the glass misbehaves.
+- **7 · Native controls:** pop-up menus (`<select>`) lose their custom styling so WebKit draws real macOS pop-up buttons; switches use `<input type="checkbox" switch>` (the real macOS switch on 14.4+, a checkbox before).
+- **8 · Sheets:** the event card and edit form slide down from the top edge of the panel (square top corners, rounded bottom), only as tall as their content; the dimming behind is light.
+- **11 · Login item:** it was already the system login item (Wails uses SMAppService on macOS 13+), so only the words changed: "Open at Login", with a pointer to System Settings → Login Items.
+- **15 · Keys:** ⌘. = Esc everywhere; Return in an edit-form field saves; Return never answers a "Delete?" question (Apple: Cancel is the safe default for destructive actions). Focus rings were already visible.
+- **16 · Settings:** fixed 620 pt width, no resizing; the height follows the pane (the page measures it and asks Go to resize), keeping the top edge in place.
+- **19 · One way to add:** the + on day headings and month days and double-click-to-type are removed; ⌘N opens a new event on the selected day (9:00) or the next hour today; double-click still moves an event waiting to be added.
+- **20 · Calm:** a "Today ›" line under the AI box holds the weather (no longer on the date or every heading), greeting and mascot, countdowns, the weekly recap (it waits there instead of appearing on top of the agenda) and tips. Closed by default; open/closed is remembered. "This week" moved from the bottom line into it.
+- Checked in the browser preview (narrow and wide, light and dark, the Today line open and closed, the sheet and edit form, Settings, the menu bar styles, ⌘.), and the Go code was type-checked for macOS with a fake-cgo checker. **Not seen on a Mac yet:** the glass, the arrow, native switches and pop-ups, Settings resizing.
+
 ## v2.4.6 — Cards that fit their content (6 Dec 2026)
 
 **Asked:** (screenshots of the event card and Edit event filling the whole panel) "too much empty space is shown, shrink it, be more space efficient".

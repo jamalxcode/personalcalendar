@@ -134,7 +134,10 @@ func main() {
 	})
 	a.win.OnWindowEvent(events.Common.WindowShow, func(*application.WindowEvent) {
 		a.wa.Event.Emit("popover:shown")
+		go a.shapePanel()
 	})
+	a.win.OnWindowEvent(events.Common.WindowDidMove, func(*application.WindowEvent) { go a.shapePanel() })
+	a.win.OnWindowEvent(events.Common.WindowDidResize, func(*application.WindowEvent) { go a.shapePanel() })
 
 	a.tray = a.wa.SystemTray.New()
 	a.tray.SetIcon(trayIconPNG()) // full-colour icon (not a template, so macOS doesn't flatten it)
@@ -218,14 +221,13 @@ func main() {
 
 	// Settings: its own window, like every Mac app (⌘, from anywhere in Smart Cal)
 	a.settings = a.wa.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name:      "settings",
-		Title:     "Settings",
-		Width:     620,
-		Height:    720,
-		MinWidth:  520,
-		MinHeight: 480,
-		Hidden:    true,
-		URL:       "/?settings=1",
+		Name:          "settings",
+		Title:         "Settings",
+		Width:         settingsWidth, // fixed width; the height follows each pane (Mac Settings windows)
+		Height:        560,
+		DisableResize: true,
+		Hidden:        true,
+		URL:           "/?settings=1",
 		Mac: application.MacWindow{
 			TitleBar: application.MacTitleBar{AppearsTransparent: true, FullSizeContent: true},
 		},
@@ -844,7 +846,7 @@ func (a *App) panelSize() (int, int) {
 	if a.cfg.Layout == "wide" {
 		base = 760 // month on the left, the selected day on the right
 	}
-	w, h := int(float64(base)*z), int(880*z)
+	w, h := int(float64(base)*z), int(880*z)+arrowH
 	if a.wa.Screen != nil {
 		if sc := a.wa.Screen.GetPrimary(); sc != nil && sc.WorkArea.Height > 0 {
 			if max := sc.WorkArea.Height - 20; h > max {
@@ -1131,6 +1133,11 @@ func (a *App) composeLabel(e Event, now time.Time) string {
 	switch c.MenuBarStyle { // the style decides what the parts are
 	case "minimal":
 		title = "none"
+	case "icontime": // the app icon stays; the text is just the time (a title only if chosen)
+		emoji = false
+		if title == "word" {
+			title = "none"
+		}
 	case "countdown":
 		emoji, timeMode = false, "countdown"
 		if title == "word" {
@@ -1234,7 +1241,7 @@ func (a *App) setTray(label string, evs []Event, now time.Time) {
 	}
 	a.tray.SetLabel(label)
 	a.badge(soon && label == "")
-	trayShowImage(label == "")
+	trayShowImage(label == "" || a.cfg.MenuBarStyle == "icontime")
 }
 
 // beginUpdate marks an update as running (menu bar: "⬇︎ Updating…"); false if one already is.
@@ -1406,4 +1413,37 @@ func (a *App) onScreen(r *Rect) bool {
 		}
 	}
 	return false
+}
+
+// arrowH is the room above the panel for its popover arrow (points).
+const arrowH = 10
+
+// shapePanel gives the panel popover glass and points its arrow at the menu bar item (Mac
+// convention for menu bar extras). Run again whenever the panel shows, moves or resizes; the
+// arrow's place goes to the page so it can tint the arrow like the panel.
+func (a *App) shapePanel() {
+	time.Sleep(30 * time.Millisecond) // the menu bar attachment positions the window just after showing it
+	p := a.win.NativeWindow()
+	if p == nil {
+		return
+	}
+	x := panelPopover(p, !a.cfg.NoGlass, arrowH)
+	a.wa.Event.Emit("ui:arrow", map[string]any{"x": x, "h": arrowH, "on": !a.cfg.NoGlass})
+}
+
+const settingsWidth = 620
+
+// fitSettings sets the Settings window's height to the pane's, keeping its top edge where it is.
+func (a *App) fitSettings(h int) {
+	if h < 300 {
+		h = 300
+	}
+	if a.wa.Screen != nil {
+		if sc := a.wa.Screen.GetPrimary(); sc != nil && sc.WorkArea.Height > 0 && h > sc.WorkArea.Height-60 {
+			h = sc.WorkArea.Height - 60
+		}
+	}
+	x, y := a.settings.Position()
+	a.settings.SetSize(settingsWidth, h)
+	a.settings.SetPosition(x, y)
 }

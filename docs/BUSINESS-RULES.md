@@ -50,7 +50,7 @@ What Smart Cal does, as rules. If the code and this page disagree, one of them i
 
 ## 4b. Adding faster
 
-- **+ on a day** (agenda heading or month day) starts an event on that day; if an event is waiting to be added, it moves there instead.
+- **One way to add:** the AI box, or ⌘N for a new event — on the selected day (9:00) if you picked a future day, else the next hour today. An event waiting to be added moves to a day you double-click.
 - **Add to Smart Cal** (Services menu in any app) sends the selected text to the AI box, exactly as if it were typed.
 - **⌥-click** the menu bar item opens quick add; **↑** in the AI box recalls the last 30 entries (kept on this Mac only).
 
@@ -80,7 +80,7 @@ What Smart Cal does, as rules. If the code and this page disagree, one of them i
 
 ## 8. The menu bar
 
-- **The label shows the next event**, in one of ten styles (default "👥 2h Meet"); the app icon is hidden while there's text. An orange dot appears 5 minutes before a meeting (adjustable).
+- **The label shows the next event**, in one of eleven styles. The default (v2.5) is *Icon + time*: the app icon and "2h"; other styles hide the icon while there's text. An orange dot appears 5 minutes before a meeting (adjustable).
 - **macOS remembers where the item sits** (it has an autosave name): ⌘-drag it once and it stays.
 - **If macOS hides it** (full menu bar, notch): after watching for about 20 seconds at launch, a notification says Smart Cal is running and how to open it (⌃⌥C). The panel opens centred when the item can't be seen.
 - **Quit** is always reachable: ⏻ on the panel's bottom line, ⌘Q, or the item's right-click menu. Force Quit lists Smart Cal only with *Also show in the Dock* on — macOS lists only apps with a Dock icon.
@@ -95,7 +95,7 @@ What Smart Cal does, as rules. If the code and this page disagree, one of them i
 
 ## 9b. Recap and occasions
 
-- **Weekly recap** on the first weekend day and the last workday evening (once a week, dismissible; any time from "This week"): events, hours scheduled, free hours 8–18 on workdays, the busiest day, the longest free stretch, and the change from last week.
+- **Weekly recap** on the first weekend day and the last workday evening, waiting in the Today line (once a week, dismissible; any time from "This week" there): events, hours scheduled, free hours 8–18 on workdays, the busiest day, the longest free stretch, and the change from last week.
 - **Occasions** under the date: National Day (25 Feb), Liberation Day (26 Feb), Ramadan (with today's Iftar and when Suhoor ends), Eid al-Fitr (1–3 Shawwal), the Day of Arafah, Eid al-Adha (10–13 Dhu al-Hijjah), the Islamic New Year — Hijri dates from the Umm al-Qura calendar. Prayer times are calculated on the Mac for the weather location (Fajr at 18°, Maghrib at sunset) and can differ from the official timetable by a minute or two.
 
 ## 10. Week, region and language

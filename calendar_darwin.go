@@ -31,6 +31,7 @@ void show_about(const char *version, const char *credits);
 void set_dock_visible(int show);
 void app_activate(void);
 char *sys_prefs(void);
+double panel_popover(void *win, int on, double arrowH);
 double ek_eta(const char *from, double lat, double lon, const char *place);
 char *ek_event_place(const char *eventId, double start);
 */
@@ -529,6 +530,16 @@ func (c *Cal) RefreshSources() {
 	c.mu.Lock()
 	C.ek_refresh()
 	c.mu.Unlock()
+}
+
+// panelPopover gives the panel popover glass and an arrow at the menu bar item; returns the
+// arrow's x in points, or -1 for none.
+func panelPopover(win unsafe.Pointer, on bool, arrowH float64) float64 {
+	v := 0
+	if on {
+		v = 1
+	}
+	return float64(C.panel_popover(win, C.int(v), C.double(arrowH)))
 }
 
 // trayShowImage hides or shows the app icon in the menu bar item (the text stays).

@@ -18,9 +18,9 @@ It's a free, Fantastical-style calendar written in Go with Wails v3 — and it w
 
 ## A sixty-second tour
 
-**Look up — there's your next thing.** The menu bar shows the next event in as few characters as possible: `👥 2h Meet`, `🦷 25m Dentist`, `✈️ Su 8a KU101`. Ten styles to choose from, and an orange dot when a meeting is five minutes away.
+**Look up — there's your next thing.** The menu bar shows the Smart Cal icon and how long until the next event — `2h` — or, if you like, more: `👥 2h Meet`, `🦷 25m Dentist`, `✈️ Su 8a KU101`. Eleven styles to choose from, and an orange dot when a meeting is five minutes away.
 
-**Click — today, loud and clear.** The first line is the date in big letters ("**Friday** 13 November 2026"), because sometimes you just need to know what day it is. Below: the AI box, the month with your to-dos, and an agenda that starts today and keeps going — tomorrow, the day after, and on, more loading as you scroll. The next event glows with a countdown ("Up next · in 26m · leave by 8:25"), and a red line marks *now*.
+**Click — today, at a glance.** A popover with the Mac's own glass drops from the menu bar, its arrow pointing at the icon. The first line is the date ("**Friday** 13 November 2026"), because sometimes you just need to know what day it is. Below: the AI box, a quiet "Today ›" line with the weather and countdowns, the month with your to-dos, and an agenda that starts today and keeps going — tomorrow, the day after, and on, more loading as you scroll. The next event glows with a countdown ("Up next · in 26m · leave by 8:25"), and a red line marks *now*.
 
 **Type like a human.** "lunch with Ali tomorrow 1pm" — added. "catch up with Miteb 60" — an hour-long event, and no "60" in the title. Paste an exam notice or a flight booking and it pulls out the date, time and place. Ask "am I free Saturday afternoon?" and it answers. Changes ("move lunch to 3pm") show a before/after first and touch only what you mentioned.
 

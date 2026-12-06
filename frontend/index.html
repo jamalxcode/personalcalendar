@@ -52,6 +52,12 @@
       <div id="drafts" class="drafts"></div>
       <div id="setupBanner" class="banner hidden"></div>
 
+      <!-- v2.5: the extras (weather, greeting, countdowns, recap, tips) live in one section, closed by default -->
+      <details class="extras hidden" id="extras">
+        <summary class="extras-sum"><span class="extras-title">Today</span><span class="extras-info" id="extrasInfo"></span></summary>
+        <div class="extras-body" id="extrasBody"></div>
+      </details>
+
       <div class="greet hidden" id="greet">
         <button class="mascot" id="mascot" title="Hi! Click me"></button>
         <div class="bubble" id="greetText">Hi there 👋</div>
@@ -251,11 +257,11 @@
           <div class="mb-row"><span>Title length</span><div class="seg" id="mbTitle" data-k="barTitle"><button data-v="none">None</button><button data-v="word">1 word</button><button data-v="short">Short</button><button data-v="full">Full</button></div></div>
           <div class="mb-row"><span>How far ahead<small>Further events show just the icon</small></span><div class="seg" id="mbAhead" data-k="barAhead"><button data-v="hour">1 hour</button><button data-v="today">Today</button><button data-v="any">Any day</button></div></div>
           <div class="mb-row"><span>Time as</span><div class="seg" id="mbTime" data-k="barTime"><button data-v="countdown">Countdown 2h</button><button data-v="clock">Clock 10a</button></div></div>
-          <div class="mb-row"><span>Show emoji</span><input type="checkbox" class="switch" id="mbEmoji"></div>
-          <div class="mb-row"><span>Hide during a meeting<small>Instead of “now” (shows the icon)</small></span><input type="checkbox" class="switch" id="mbHide"></div>
+          <div class="mb-row"><span>Show emoji</span><input type="checkbox" class="switch" switch id="mbEmoji"></div>
+          <div class="mb-row"><span>Hide during a meeting<small>Instead of “now” (shows the icon)</small></span><input type="checkbox" class="switch" switch id="mbHide"></div>
           <div class="mb-row"><span>Orange dot before meetings</span><select id="mbDot"><option value="off">Off</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></div>
           <div class="mb-row"><span>Menu bar icon<small>Monochrome matches Apple's own icons</small></span><div class="seg" id="mbIcon" data-k="trayIcon"><button data-v="color">Colour</button><button data-v="mono">Monochrome</button></div></div>
-          <div class="mb-row"><span>Also show in the Dock<small>Then Smart Cal also appears in Force Quit (⌥⌘⎋) and has Quit in its Dock menu — macOS only lists apps with a Dock icon there. Handy too if the menu bar is crowded or hidden by the notch.</small></span><input type="checkbox" class="switch" id="sDock"></div>
+          <div class="mb-row"><span>Also show in the Dock<small>Then Smart Cal also appears in Force Quit (⌥⌘⎋) and has Quit in its Dock menu — macOS only lists apps with a Dock icon there. Handy too if the menu bar is crowded or hidden by the notch.</small></span><input type="checkbox" class="switch" switch id="sDock"></div>
           <div class="muted small">With text showing, the app icon is hidden to save space; it comes back when there's nothing to show. ⌃⌥C always opens Smart Cal.</div>
         </div>
 
@@ -275,7 +281,7 @@
               <option value="08:30">8:30</option><option value="09:00">9:00</option><option value="off">Off</option>
             </select></label>
           <div class="small muted">One notification each morning: how many events, the first one, when to leave, and to-dos due or overdue. Alerts offer Join, Snooze 10 min and Running late.</div>
-          <label class="check"><input type="checkbox" id="sLogin"> Start Smart Cal at login</label>
+          <label class="check"><input type="checkbox" id="sLogin"> Open at Login <span class="muted small">— also in System Settings → General → Login Items</span></label>
         </div>
 
         <div data-tab="alerts" class="group">
@@ -316,7 +322,8 @@
           <label class="check"><input type="checkbox" id="sConfirm"> Preview before adding</label>
           <label class="check"><input type="checkbox" id="sHolRows"> Show holidays as full rows (instead of small tags)</label>
           <label class="field"><span>Layout</span>
-            <select id="sLayout"><option value="wide">Month and day side by side</option><option value="compact">Compact — one column</option></select></label>
+            <select id="sLayout"><option value="compact">Standard — one column (like the Mac's own menu bar items)</option><option value="wide">Wide — month and agenda side by side</option></select></label>
+          <label class="check"><input type="checkbox" id="sGlass"> Glass panel with an arrow to the menu bar <span class="muted small">— like Control Center; turn off for a plain panel</span></label>
           <label class="check"><input type="checkbox" id="sDense"> Compact event rows <span class="muted small">— one line each, more days on screen</span></label>
           <label class="field"><span>Text size</span>
             <select id="sTextSize"><option value="100">Normal</option><option value="115">Large</option><option value="130">Extra large</option></select></label>
