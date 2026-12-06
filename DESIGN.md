@@ -20,6 +20,11 @@ technical lessons are in [LESSONS.md](LESSONS.md). The rules that came out of al
 
 ---
 
+## v2.4.6 — Cards that fit their content (6 Dec 2026)
+
+**Asked:** (screenshots of the event card and Edit event filling the whole panel) "too much empty space is shown, shrink it, be more space efficient".
+**Decided:** the event sheet stops being a full-height page. It's a card up to 540 pt wide, as tall as its content (up to the panel's height, then the middle scrolls), centred over a dimmed panel. The buttons sit right under the content, not at the bottom of the window. A click on the dimmed area closes the event card but not the edit form, so typing isn't lost by accident. The edit form's top "‹ Cancel" row is gone because Cancel is at the bottom. The week window's drawer fits its content the same way. Checked in the browser preview: wide, compact, dark, the edit form and the week window.
+
 ## v2.4.5 — The next month, and a to-do list that stands out (6 Dec 2026)
 
 **Asked:** "if there's room, right after the todo list, if there is a blank space, add the following month, in this case jan 2027. give the middle list a distinct border to make it pop up and be noticed".

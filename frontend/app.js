@@ -3245,6 +3245,8 @@ function wire() {
   });
   $("searchClose").onclick = closeSearch;
   $("openSettings").onclick = () => openSettings();
+  // a click beside the event card closes it; beside the edit form it doesn't (nothing typed is lost)
+  $("sheetScrim").onclick = () => { if (!$("sheet").querySelector(".edit-form")) closeSheet(); };
   $("closeSettings").onclick = () => (SETTINGS_WIN ? go("CloseSettings") : closeSettings());
   $("returnBtn").onclick = () => (SETTINGS_WIN ? go("CloseSettings") : closeSettings());
   // instant save: any change inside Settings

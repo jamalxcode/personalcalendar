@@ -440,17 +440,25 @@ a:hover { text-decoration: underline; }
 .ev { cursor: default; }
 
 /* ---------- event sheet (details / edit) ---------- */
+/* a card as tall as what's in it (v2.4.6), centred over a dimmed panel — not a full-height page */
 .sheet {
-  position: absolute; inset: 0; z-index: 15; display: flex; flex-direction: column;
-  background: var(--sheet); animation: slideIn .18s ease-out;
+  position: absolute; inset: 0; margin: auto; z-index: 15; display: flex; flex-direction: column;
+  width: min(540px, calc(100% - 24px)); height: fit-content; max-height: calc(100% - 24px);
+  background: var(--sheet); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 0 0 .5px var(--line), 0 18px 50px rgba(0, 0, 0, .28);
+  animation: sheetIn .16s ease-out;
 }
-@keyframes slideIn { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-scrim { position: absolute; inset: 0; z-index: 14; background: rgba(0, 0, 0, .22); animation: fadeIn .16s ease-out; }
+.sheet.hidden + .sheet-scrim { display: none; }
+@keyframes sheetIn { from { transform: translateY(8px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-color-scheme: dark) { .sheet-scrim { background: rgba(0, 0, 0, .45); } }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 4px; }
 .sheet-dot { width: 12px; height: 12px; border-radius: 4px; }
-.sheet-body { flex: 1; overflow-y: auto; padding: 4px 16px 12px; }
+.sheet-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 2px 16px 12px; }
 .sheet-title { font-size: 20px; font-weight: 750; letter-spacing: -.3px; line-height: 1.2; -webkit-user-select: text; user-select: text; }
 .sheet-when { color: var(--accent); font-weight: 600; margin-top: 6px; }
-.sheet-rows { margin-top: 14px; display: flex; flex-direction: column; gap: 2px; }
+.sheet-rows { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; }
 .sheet-row {
   display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border-radius: 10px;
   background: var(--card); box-shadow: inset 0 0 0 .5px var(--line); font-size: 12.5px;
@@ -1145,3 +1153,7 @@ body.wide .wide-left #todos:not(:empty) { margin: 0 -2px 12px; }
 .next-month-title { display: block; font-size: 15px; font-weight: 700; padding: 4px 4px 2px; text-align: left; }
 .next-month-title:hover { color: var(--accent); }
 .next-month .day.blank { visibility: hidden; }
+/* the edit form has Cancel at the bottom; the top row would only repeat it */
+.sheet:has(.edit-form) .sheet-head { display: none; }
+.sheet:has(.edit-form) .sheet-body { padding-top: 12px; }
+@keyframes slideIn { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }

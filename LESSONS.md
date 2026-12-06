@@ -130,6 +130,7 @@ Everything building Smart Cal taught us — the hard way, mostly. Grouped by top
 ## Added in v2.4
 
 - **Don't reject a structured answer over a technicality.** A schema with `kind` plus several lists lets a model choose the "wrong" list ("remind me 30 days before" → todos under kind "add"). Check the other lists before calling it a failure — and when you do fail, don't tell the user the AI "didn't answer" when it did.
+- **Overlays should size to their content:** `position: absolute; inset: 0; margin: auto; height: fit-content; max-height: …` centres a card without a transform (so its entry animation can still use one). Before renaming a `@keyframes`, grep for it: the week window's drawer still used the old one.
 - **Check element ids before adding one.** The new month box was first called `#nextMonth`, which was already the › button, so `getElementById` returned the button. Grep for the id first.
 - **"Only if there's room" is easiest to do by trying:** draw it, compare `scrollHeight` with `clientHeight`, take it out if it overflows, and check again from a `ResizeObserver`.
 - **Rules the user relies on belong in code, not just the prompt.** "A time with no date = its next occurrence" was written in the prompt and the model still put 11:30 today at 14:52. The same lesson as "10:00 drive geely": check it after the AI answers.

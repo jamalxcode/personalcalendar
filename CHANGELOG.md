@@ -2,6 +2,11 @@
 
 Release notes shown in the app's Update panel come from the matching section here.
 
+## v2.4.6
+
+- **The event card and the edit form are only as tall as what's in them.** They open as a card in the middle of the panel, over a dimmed background, instead of filling the whole panel with empty space. Click beside the event card to close it; the edit form stays open until you press Cancel or Esc, so nothing you typed is lost. The edit form no longer has a second Cancel at the top
+- The week window's event drawer also fits its content
+
 ## v2.4.5
 
 - **The next month under your to-dos.** In the wide layout, when there's empty space below the to-do list, the following month appears there (in December, January 2027) with its event dots. Click a day to open it, or the month's name to go to it. It hides itself when there isn't room

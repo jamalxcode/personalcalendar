@@ -21,6 +21,7 @@ How Smart Cal looks and behaves. New UI follows these; when a rule changes, chan
 | **Panel** | Drops down under the menu bar item (centred when macOS hides the item). Wide layout 760 pt, compact 380 pt; shrinks to fit the screen; text size scales it. Closes when you click elsewhere or press Esc — so whenever Smart Cal opens it on its own, it activates itself first. |
 | **Settings** | Its own window, toolbar tabs, titled after the selected pane (Calendar, AI, Look…). Saves as you change things — no Save or Done button; closes with the red button or ⌘W. Secret fields save only on Enter or paste, never half-typed. |
 | **Week** | A normal resizable window (⌘⇧W); remembers its size and place. |
+| **Event card / edit form** | A card over the dimmed panel, as tall as its content (scrolls only when it can't fit). Click beside it closes the event card; the edit form closes only with Cancel or Esc. |
 | **Quick add** | A floating box in the middle of the screen (⌃⌥N), only the AI box; grows and shrinks with its content; closes after adding, on Esc, or on a click elsewhere; ⌘↩ opens the panel. |
 
 ## 3. The panel, top to bottom
