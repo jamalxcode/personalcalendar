@@ -13,7 +13,7 @@ What Smart Cal does, as rules. If the code and this page disagree, one of them i
 ## 2. Adding events with the AI box
 
 - **Added straight away, with Undo.** A preview appears instead when: *Preview before adding* is on, the event clashes with another, there are several events, or the AI wasn't used (offline read).
-- **Defaults:** 1 hour long; a time with no date = the next time that time comes round; a weekday = the next one; no time = all-day; "at / @ place" = location.
+- **Defaults:** 1 hour long; a time with no date = the next time that time comes round (tomorrow if it has passed today, checked by Smart Cal, not left to the AI; naming the day keeps it there); a weekday = the next one; no time = all-day; "at / @ place" = location.
 - **A trailing number is minutes:** "catch up with Miteb 60" → 60 minutes, title without "60" (15–240 in usual steps).
 - **Pasted text** (emails, notices, bookings): one event per real event; flights become "✈ KU 101 KWI→DXB" with departure and arrival times, departure airport as the place, booking reference and seat in the notes. Screenshots need an AI key.
 - **Time zones:** "3pm Dubai time" is converted to your time and the zone is kept on the event.

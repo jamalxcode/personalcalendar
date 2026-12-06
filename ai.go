@@ -211,7 +211,7 @@ func askAI(ctx context.Context, cfg *Config, text, imageB64 string, cals []Calen
 Now is %s (%s), timezone %s (UTC%s). Interpret relative dates ("tomorrow", "next Tue", "this weekend") from now.
 
 Decide what the user wants:
-- "add": new event(s). Default duration 1 hour; a bare number after the event words ("catch up with Miteb 60", "gym 90") is its length in minutes — never part of the title; a time with no date = next occurrence; a weekday = the next upcoming one; no time = all-day; "at/@ <place>" = location; several events → several items.
+- "add": new event(s). Default duration 1 hour; a bare number after the event words ("catch up with Miteb 60", "gym 90") is its length in minutes — never part of the title; a time with no date = its next occurrence (TOMORROW if that time has already passed today — compare with now); a weekday = the next upcoming one; no time = all-day; "at/@ <place>" = location; several events → several items.
   Repeats: "every Monday", "daily", "every 2 weeks", "on the 1st of every month", "every weekday until June", "for 10 weeks" → fill repeat (weekly + weekdays for specific days). Otherwise repeat.freq = "none".
   Deadlines and expiry dates ("my residency expires on 26 Nov 2029", "passport renewal due 3 March", "set the date for it") are events: all-day on that date, a short title without the instruction words ("Ranoo residency expiry"). "Remind me N minutes/hours/days/weeks before" → reminder_minutes (30 days = 43200). A reminder request alone doesn't make it a to-do when there is a date to put in the calendar.
   Time zones: "3pm Dubai time" → set time_zone (e.g. Asia/Dubai) and give start/end converted to the user's local offset.
@@ -298,6 +298,11 @@ The user's events (past week to next two months):
 				return res, nil
 			}
 			return res, fmt.Errorf("it said “add” but listed no event, even when asked again%s", saidText(r.Answer))
+		}
+		if len(user) <= 280 { // typed, not pasted: "11:30 …" when it's already 14:52 means tomorrow
+			for i := range ds {
+				forwardIfPast(&ds[i], text, time.Now())
+			}
 		}
 		res.Drafts = ds
 	case "answer":
@@ -792,6 +797,25 @@ func parseDay(s string) (time.Time, error) {
 
 // reEditIntent: words that ask to change or remove an existing event (English and Arabic).
 var reEditIntent = regexp.MustCompile(`(?i)\b(move|moved|reschedul\w*|change|chang\w+|push|postpone|delay|shift|bring|cancel|delete|remove|rename|retitle|extend|shorten|update|make (it|this|that|the)|instead|earlier|later)\b|انقل|نقل|أجل|اجل|أخر|اخر|غير|غيّر|عدل|عدّل|الغ|ألغ|احذف|امسح|بدل|بدّل`)
+
+// reDayWords: the user named a day ("today", "Sunday", "6 Dec", "next week", Arabic day words) —
+// then a time that has passed stays where they put it.
+var reDayWords = regexp.MustCompile(`(?i)\b(today|tonight|this (?:morning|afternoon|evening)|tomorrow|tmrw|tmr|yesterday|now|` +
+	`sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat|` +
+	`january|february|march|april|june|july|august|september|october|november|december|jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|` +
+	`\d{1,2}(?:st|nd|rd|th)|\d{1,2}[/.]\d{1,2}|\d{4}-\d{1,2}-\d{1,2}|next|week|month|weekend|in \d+ (?:days?|weeks?|hours?|minutes?|mins?))\b|` +
+	`اليوم|الليلة|الليله|بكرة|بكره|باكر|غدا|غداً|أمس|امس|السبت|الأحد|الاحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه`)
+
+// forwardIfPast: a new timed event the AI put earlier today (or in the past) when the user gave only
+// a time — "11:30 get small cup for Diana" at 14:52 — goes to the next time that time comes round.
+func forwardIfPast(d *Draft, text string, now time.Time) {
+	if d.AllDay || !d.Start.Before(now) || reDayWords.MatchString(text) || rePastRef.MatchString(text) {
+		return
+	}
+	for i := 0; i < 7 && d.Start.Before(now); i++ {
+		d.Start, d.End = d.Start.AddDate(0, 0, 1), d.End.AddDate(0, 0, 1)
+	}
+}
 
 // rePastRef: the user is pointing at something that already happened.
 var rePastRef = regexp.MustCompile(`(?i)\b(yesterday|last|earlier today|this morning|ago|previous|missed)\b|أمس|امس|الماضي|البارحة`)

@@ -223,3 +223,34 @@ func TestAskAIRetriesEmptyAdd(t *testing.T) {
 		t.Error("emptyReply wrong")
 	}
 }
+
+// v2.4.4 report: "11:30 Get small cup for Diana" typed at 14:52 landed today, in the past
+func TestForwardIfPast(t *testing.T) {
+	kw := time.FixedZone("AST", 3*3600)
+	now := time.Date(2026, 12, 6, 14, 52, 0, 0, kw)
+	at := func(day, h, m int) Draft {
+		s := time.Date(2026, 12, day, h, m, 0, 0, kw)
+		return Draft{Start: s, End: s.Add(time.Hour)}
+	}
+	cases := []struct {
+		text string
+		d    Draft
+		want string
+	}{
+		{"11:30 Get small cup for Diana", at(6, 11, 30), "2026-12-07 11:30"}, // the report
+		{"call mum 9am", at(6, 9, 0), "2026-12-07 09:00"},
+		{"gym 6pm", at(6, 18, 0), "2026-12-06 18:00"},                    // still ahead today
+		{"11:30 cup for Diana today", at(6, 11, 30), "2026-12-06 11:30"}, // said today: kept
+		{"standup 9am sunday", at(6, 9, 0), "2026-12-06 09:00"},
+		{"coffee this morning 10am", at(6, 10, 0), "2026-12-06 10:00"},
+		{"lunch 6 dec 12:00", at(6, 12, 0), "2026-12-06 12:00"},
+		{"قهوة اليوم ١١", at(6, 11, 0), "2026-12-06 11:00"},
+	}
+	for _, c := range cases {
+		d := c.d
+		forwardIfPast(&d, c.text, now)
+		if got := d.Start.Format("2006-01-02 15:04"); got != c.want || d.End.Sub(d.Start) != time.Hour {
+			t.Errorf("%q → %s, want %s", c.text, got, c.want)
+		}
+	}
+}

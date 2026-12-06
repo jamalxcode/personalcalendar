@@ -2,6 +2,10 @@
 
 Release notes shown in the app's Update panel come from the matching section here.
 
+## v2.4.4
+
+- **A time that's already passed means tomorrow.** "11:30 Get small cup for Diana" typed at 14:52 now goes to tomorrow 11:30, not this morning. Smart Cal checks this itself instead of trusting the AI. If you name the day ("today", "Sunday", "6 Dec", "اليوم"), it stays where you put it
+
 ## v2.4.3
 
 - **When the AI replies with an empty answer, Smart Cal asks it again.** Some models answer "add" but leave the event out. Now Smart Cal tells the AI what was missing and asks once more, then tries the backup AI (if you have one), before falling back to its own reading

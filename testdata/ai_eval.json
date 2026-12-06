@@ -299,6 +299,17 @@
         "set the date",
         "2029"
       ]
+    },
+    {
+      "text": "11:30 Get small cup for Diana",
+      "kind": "add",
+      "time": "11:30",
+      "title_has": [
+        "cup"
+      ],
+      "title_not": [
+        "11:30"
+      ]
     }
   ]
 }

@@ -20,6 +20,12 @@ technical lessons are in [LESSONS.md](LESSONS.md). The rules that came out of al
 
 ---
 
+## v2.4.4 — "A time that's passed means tomorrow" (6 Dec 2026)
+
+**Asked:** "its 14:52, i added "11:30 Get small cup for Diana" meaning for tommorow 11:30 but it got put for today, and that time already passed, fix it".
+**Found:** the rule ("a time with no date = the next time it comes round") was only in the AI's instructions, and the model put the event at 11:30 today anyway. The built-in reader already did it right; the AI path had no check.
+**Decided:** check it in code, as v2.3.6 did for "10:00 drive geely". A new timed event from a typed line (not pasted) that lands before now moves forward a day at a time until it's ahead. It stays put when the words name a day (today, tonight, this morning, a weekday, a month or date, next…, in N days, or the Arabic day words) or point back ("yesterday", "last…"). All-day events aren't touched. The prompt now spells it out too ("TOMORROW if that time has already passed today"), and the sentence is in the AI test set.
+
 ## v2.4.3 — "Why is AI not working?" (24 Nov 2026)
 
 **Asked:** (screenshot after v2.4.2, same residency sentence) "why is ai not working ?"
