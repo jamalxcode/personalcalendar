@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"syscall"
@@ -83,6 +84,21 @@ func checkLatest(ctx context.Context, beta bool) (UpdateInfo, error) {
 	defer resp.Body.Close()
 	if resp.StatusCode == 404 {
 		return info, fmt.Errorf("no releases published yet")
+	}
+	if resp.StatusCode == 403 || resp.StatusCode == 429 {
+		// GitHub's API allows 60 requests an hour per network without signing in; a shared or busy
+		// network runs out. The public release pages aren't limited that way — use them instead.
+		fb, ferr := checkLatestPages(ctx, beta)
+		if ferr == nil {
+			return fb, nil
+		}
+		msg := "GitHub is limiting update checks from your network right now (" + resp.Status + ")"
+		if t := resp.Header.Get("X-RateLimit-Reset"); t != "" {
+			if sec, err := strconv.ParseInt(t, 10, 64); err == nil {
+				msg += " — it lifts at " + time.Unix(sec, 0).Format("15:04")
+			}
+		}
+		return info, fmt.Errorf("%s, and the release page didn't answer either (%v). Try again later, or download it from github.com/%s/releases", msg, ferr, releaseRepo)
 	}
 	if resp.StatusCode != 200 {
 		return info, fmt.Errorf("GitHub returned %s", resp.Status)
@@ -417,3 +433,86 @@ func (p *progressReader) Read(b []byte) (int, error) {
 
 // shq single-quotes a path for bash (safe with spaces, $, backticks and non-ASCII names).
 func shq(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
+
+// checkLatestPages finds the newest release without GitHub's API (which can refuse with 403 when a
+// network has used up its hourly allowance): the /releases/latest page redirects to the newest
+// stable tag, the releases feed lists betas too, the notes come from CHANGELOG.md at that tag, and
+// the files sit at their usual download addresses. The .sha256 is fetched to make sure they exist.
+func checkLatestPages(ctx context.Context, beta bool) (UpdateInfo, error) {
+	info := UpdateInfo{Current: version, Checked: time.Now()}
+	client := &http.Client{Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	get := func(u string) (*http.Response, error) {
+		req, _ := http.NewRequestWithContext(ctx, "GET", u, nil)
+		req.Header.Set("User-Agent", "PersonalCalendar-updater")
+		return client.Do(req)
+	}
+	tag := ""
+	if beta {
+		if resp, err := get("https://github.com/" + releaseRepo + "/releases.atom"); err == nil {
+			b, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+			resp.Body.Close()
+			for _, m := range reFeedTag.FindAllStringSubmatch(string(b), -1) {
+				if tag == "" || compareVersions(m[1], tag) > 0 {
+					tag = m[1]
+				}
+			}
+		}
+	}
+	if tag == "" {
+		resp, err := get("https://github.com/" + releaseRepo + "/releases/latest")
+		if err != nil {
+			return info, fmt.Errorf("couldn't reach GitHub: %w", err)
+		}
+		resp.Body.Close()
+		loc := resp.Header.Get("Location")
+		i := strings.LastIndex(loc, "/tag/")
+		if i < 0 {
+			return info, fmt.Errorf("the release page answered %s", resp.Status)
+		}
+		tag = loc[i+5:]
+	}
+	v := strings.TrimPrefix(tag, "v")
+	base := "https://github.com/" + releaseRepo + "/releases/download/" + tag + "/SmartCal-" + v + "-macos-arm64.zip"
+	if resp, err := get(base + ".sha256"); err != nil {
+		return info, fmt.Errorf("couldn't reach GitHub: %w", err)
+	} else {
+		resp.Body.Close()
+		if resp.StatusCode != 302 && resp.StatusCode != 200 {
+			return info, fmt.Errorf("v%s has no Mac download yet", v)
+		}
+	}
+	info.Latest, info.assetURL, info.sumURL = v, base, base+".sha256"
+	info.PageURL = "https://github.com/" + releaseRepo + "/releases/tag/" + tag
+	if resp, err := get("https://raw.githubusercontent.com/" + releaseRepo + "/" + tag + "/CHANGELOG.md"); err == nil {
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+		resp.Body.Close()
+		if resp.StatusCode == 200 {
+			info.Notes = changelogSection(string(b), v)
+		}
+	}
+	info.Available = newerVersion(info.Latest, info.Current)
+	return info, nil
+}
+
+// reFeedTag: release tags in the releases feed ("…/releases/tag/v2.5.0").
+var reFeedTag = regexp.MustCompile(`/releases/tag/v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)"`)
+
+// changelogSection returns the "## vX.Y.Z" section of CHANGELOG.md (the same text as the release notes).
+func changelogSection(md, v string) string {
+	var out []string
+	in := false
+	for _, line := range strings.Split(md, "\n") {
+		if strings.HasPrefix(line, "## ") {
+			if in {
+				break
+			}
+			h := strings.TrimPrefix(line, "## v")
+			in = h == v || strings.HasPrefix(h, v+" ")
+			continue
+		}
+		if in {
+			out = append(out, line)
+		}
+	}
+	return strings.TrimSpace(strings.Join(out, "\n"))
+}

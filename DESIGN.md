@@ -20,6 +20,15 @@ technical lessons are in [LESSONS.md](LESSONS.md). The rules that came out of al
 
 ---
 
+## v2.5.1 — Update check fails with 403 (6 Dec 2026)
+
+**Asked:** (screenshot of Settings → About: "Smart Cal v2.4.5 · GitHub returned 403 Forbidden") "i got this when i tried to update"
+**Decided:**
+- The 403 is GitHub's API limit for requests without a token (60 an hour per IP address, shared by everything on that network). Adding a token to the app isn't an option (it would ship a secret), so on 403/429 the updater falls back to the public website, which has no such limit: `/releases/latest` redirects to the newest tag, the zip and `.sha256` sit at fixed download URLs, the notes come from that tag's CHANGELOG.md, and betas come from `releases.atom`.
+- The same checks still happen (SHA-256 and signature) — only how the version is found changes.
+- If the fallback fails too, the message says GitHub is limiting checks, when the limit lifts, and links the releases page, instead of a bare "403 Forbidden".
+- Versions before 2.5.1 can't use the fallback: they get it after one manual download or once the limit lifts.
+
 ## v2.5.0 — Following the Mac's rules for menu bar apps (6 Dec 2026)
 
 **Asked:** "if we were to follow and apply best practices and macOS GUI rules and behavior for menu bar apps for smart cal, what would change? list them out in a numbered list, 20 words per point" → a 20-point list → "do 2 3 4 5 6 7 8 11 15 16 19 20". Not picked: 1 (template icon), 9 (Sparkle-style updates), 10 (Developer ID), 12 (fewer emoji), 13 (shorter menus), 14 (never open uninvited), 17 (native notification actions), 18 (VoiceOver rows) — moved to the ideas list.

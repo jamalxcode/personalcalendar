@@ -88,6 +88,7 @@ What Smart Cal does, as rules. If the code and this page disagree, one of them i
 ## 9. Updates and releases
 
 - **Checked** at launch and every 6 hours; stable releases only, or betas too with *Get beta versions*.
+- **If GitHub limits checks** (its API answers 403/429 — about 60 an hour per network without signing in), the check reads the public release page instead: same version, same download, same checks. If that fails too, the message says when the limit lifts and links the releases page.
 - **When there's a newer version:** a banner under today's date ("Smart Cal vX is available · Update now") and "· Update to vX" on the bottom line — both install directly.
 - **Installing:** download (with progress), check the SHA-256 published with the release and the app's signature, swap the app, restart. The menu bar shows "⬇︎ Updating 40%". Failures say what went wrong and that nothing changed.
 - **After an update** the new version opens the panel with "✓ Updated to vX — all good" (once), with What's new.

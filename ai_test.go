@@ -254,3 +254,20 @@ func TestForwardIfPast(t *testing.T) {
 		}
 	}
 }
+
+// v2.5.1: update checks without GitHub's API (it answers 403 when a network's hourly allowance is used up)
+func TestUpdatePagesHelpers(t *testing.T) {
+	md := "# Changelog\n\n## v2.5.1\n\n- fix\n\n## v2.5.0 — a proper Mac app\n\n- big\n- more\n\n## v2.4.6\n\n- old\n"
+	if got := changelogSection(md, "2.5.0"); got != "- big\n- more" {
+		t.Errorf("section %q", got)
+	}
+	if got := changelogSection(md, "2.5.1"); got != "- fix" {
+		t.Errorf("section %q", got)
+	}
+	feed := `<link rel="alternate" type="text/html" href="https://github.com/x/y/releases/tag/v2.6.0-beta.1"/>` +
+		`<link rel="alternate" type="text/html" href="https://github.com/x/y/releases/tag/v2.5.0"/>`
+	m := reFeedTag.FindAllStringSubmatch(feed, -1)
+	if len(m) != 2 || m[0][1] != "2.6.0-beta.1" || m[1][1] != "2.5.0" {
+		t.Errorf("feed tags %v", m)
+	}
+}

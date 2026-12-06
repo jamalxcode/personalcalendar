@@ -94,6 +94,7 @@ Everything building Smart Cal taught us — the hard way, mostly. Grouped by top
 - **`mv src dst` moves *into* dst if dst is an existing directory** — when swapping app bundles, move any existing target aside first.
 - **Quote paths for bash with single quotes**, not Go's `%q` (which leaves `$` and backticks live and escapes non-ASCII in a way bash doesn't understand).
 - **Ad-hoc signing proves integrity, not identity.** `codesign --verify --strict` plus a published SHA-256 catches damaged downloads; only a Developer ID would stop a swapped release.
+- **GitHub's API gives 60 requests an hour per IP without a token** — an office or shared network burns that quickly, and the answer is a bare 403. The website has no such limit: `/releases/latest` redirects to the newest tag, downloads live at `/releases/download/vX/…`, notes at `raw.githubusercontent.com/…/vX/CHANGELOG.md`, betas in `releases.atom`. Fall back to them.
 - **"Up to date" can be right.** The updater only sees published releases; branch work reaches it after a merge to `main` with a new `VERSION`.
 
 ## Interface and behaviour

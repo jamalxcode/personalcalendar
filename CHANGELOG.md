@@ -2,6 +2,10 @@
 
 Release notes shown in the app's Update panel come from the matching section here.
 
+## v2.5.1
+
+- **"GitHub returned 403 Forbidden" when checking for updates is fixed.** GitHub allows about 60 update checks an hour from one network without signing in; when it says no, Smart Cal now reads the public release page instead and still finds (and installs) the new version. If both fail, it says when GitHub's limit lifts and where to download it by hand
+
 ## v2.5.0 — a proper Mac menu bar app
 
 Smart Cal now follows Apple's conventions for menu bar apps more closely:
