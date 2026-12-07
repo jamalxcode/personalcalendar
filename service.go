@@ -569,6 +569,7 @@ func (s *CalService) InstallUpdate() (err error) {
 	}
 	defer func() {
 		if err != nil { // give the menu bar back and tell the windows why
+			noteProblem("update install", err)
 			s.a.setUpdating("")
 			s.a.wa.Event.Emit("update:progress", UpdateStep{Stage: "error", Text: err.Error(), Pct: -1})
 		}

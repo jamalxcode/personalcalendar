@@ -60,11 +60,16 @@ How Smart Cal looks and behaves. New UI follows these; when a rule changes, chan
 - **Confirmations** only for things Undo can't fix; Cancel on the left, the verb on the right ("Delete", not "Yes").
 - **Labels are verbs and plain words:** "Update now", "Pin as Countdown", "Pick a date…" (an ellipsis when more input follows).
 
+## 5b. Symbols and emoji
+
+- **Working UI uses symbols:** small monochrome SF Symbols-style icons (`frontend/icons.js`) for repeat, place, time zone, reminder, notes, overlap warnings, delete, empty states and holidays.
+- **Emoji are for Playful mode:** event-title emoji, weather, greetings, celebrations — and, with Playful on, emoji in place of the working symbols. With Playful off the menu bar shows the icon's own dot for "meeting soon", not 🟠.
+
 ## 6. Telling you what's happening
 
 - **Working:** while the AI thinks — the busy cursor over the whole window, a moving bar in the AI box, and a line: "Thinking…", "Still working…" (6 s), "Waiting for the AI…" (20 s).
 - **Updating:** a progress card (download %, Download · Check · Install · Restart) in every open window, and "⬇︎ Updating 40%" in the menu bar.
-- **Done:** a short message at the bottom — 2.4 s, errors 5 s; with **Undo**, 6 s, and it waits while the pointer is on it.
+- **Done:** a short message at the bottom — 2.4 s, errors 5 s; with **Undo**, 6 s (10 s when it's long), and it waits while the pointer is on it. An add says what was understood: “Title” · Tomorrow 11:30 AM · Personal · 🔔 30 min before.
 - **Anything you need to act on or understand stays until you close it** — the AI's failure reason, the "Updated" banner, the "menu bar is full" explanation. Never only a passing message.
 - **Reasons, not codes:** "OpenRouter says your credits have run out (402) — add credits at openrouter.ai/credits", not "AI unavailable".
 
@@ -92,4 +97,5 @@ How Smart Cal looks and behaves. New UI follows these; when a rule changes, chan
 ## 10. Checking the interface
 
 - Every UI change is looked at in a browser preview with a mocked backend before it ships: **light and dark, wide and compact**, and the states it touches (empty, busy, error, update available).
+- The checks live in `tools/ui-check/` (`node check.js`): panel light/dark/calm/wide/large text, an add, drafts with Playful off, the event card, every Settings tab and the week window. They fail on page errors, sideways scrolling or missing pieces.
 - What only a Mac can show (the menu bar, notifications, real windows, the busy cursor) is called out as untested until it's seen on one.

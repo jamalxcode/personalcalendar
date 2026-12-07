@@ -2,6 +2,8 @@ import { Call, Events } from "/wails/runtime.js";
 import { popMenu, pickDate, pickDuration, laterBy } from "./menu.js";
 import { pad, startOfDay, addDays, sameDay, dateVal, timeVal, fromInputs } from "./dates.js";
 import { flightOf, flyingSoon } from "./flights.js";
+import { sym, isym } from "./icons.js";
+const calm = () => S.playful === false; // Playful off: monochrome symbols instead of emoji
 
 // Smart Cal — week window: 7-day timeline with drag to move (across days), resize, create, details, undo.
 const go = (m, ...a) => Call.ByName("main.CalService." + m, ...a);
@@ -80,7 +82,8 @@ function render() {
   days.forEach((d) => {
     const c = el("div");
     events.filter((e) => e.allDay && e.s < addDays(d, 1) && e.e > d).forEach((e) => {
-      const chip = el("div", "wk-chip" + (e.holiday ? " hol" : ""), (e.holiday ? "🎉 " : "") + e.title);
+      const chip = el("div", "wk-chip" + (e.holiday ? " hol" : ""), (e.holiday && !calm() ? "🎉 " : "") + e.title);
+    if (e.holiday && calm()) chip.insertAdjacentHTML("afterbegin", isym("star"));
       chip.style.setProperty("--c", e.color || "var(--accent)");
       chip.onclick = () => openDrawer(e);
       chip.oncontextmenu = (ev) => { ev.preventDefault(); eventMenu(e, chip, { x: ev.clientX, y: ev.clientY }); };
@@ -127,7 +130,8 @@ function block(e, day, col, cols) {
   const top = ((s - day) / 36e5) * HOUR, height = Math.max(18, ((en - s) / 36e5) * HOUR - 2);
   Object.assign(b.style, { top: `${top}px`, height: `${height}px`, left: `calc(${(col / cols) * 100}% + 2px)`, width: `calc(${100 / cols}% - 4px)` });
   b.style.setProperty("--c", e.color || "var(--accent)");
-  const t = el("div", "t", e.title + (e.recurring ? " 🔁" : ""));
+  const t = el("div", "t", e.title + (e.recurring && !calm() ? " 🔁" : ""));
+    if (e.recurring && calm()) t.insertAdjacentHTML("beforeend", " " + isym("repeat"));
   const m = el("div", "m", `${fmtTime(e.s)} – ${fmtTime(e.e)}${e.location ? " · " + e.location : ""}`);
   b.append(t, m);
   b.oncontextmenu = (ev) => { ev.preventDefault(); eventMenu(e, b, { x: ev.clientX, y: ev.clientY }); };
@@ -287,12 +291,12 @@ async function openDrawer(e) {
       <div class="sheet-title">${esc(full.title)}</div>
       <div class="sheet-when">${esc(when)}</div>
       <div class="sheet-rows">
-        <div class="sheet-row"><span class="ico">📅</span><div>${esc(full.calendar || "")}</div></div>
-        ${full.recurring ? `<div class="sheet-row"><span class="ico">🔁</span><div>Repeating event</div></div>` : ""}
-        ${full.location ? `<div class="sheet-row"><span class="ico">📍</span><div><a href="#" data-open="https://maps.apple.com/?q=${encodeURIComponent(full.location)}">${esc(full.location)}</a></div></div>` : ""}
-        ${(() => { const f = flightOf(full.title, full.location, full.notes); return f ? `<div class="sheet-row"><span class="ico">✈️</span><div><button class="btn primary small-btn" data-open="${esc(f.url)}">Track ${esc(f.label)} on Flightradar24</button></div></div>` : ""; })()}
-        ${full.meetLink ? `<div class="sheet-row"><span class="ico">🎥</span><div><button class="btn primary small-btn" data-open="${esc(full.meetLink)}">Join meeting</button></div></div>` : ""}
-        ${full.notes ? `<div class="sheet-row"><span class="ico">📝</span><div class="notes">${esc(full.notes).replace(/\n/g, "<br>")}</div></div>` : ""}
+        <div class="sheet-row"><span class="ico">${calm() ? sym("calendar") : "📅"}</span><div>${esc(full.calendar || "")}</div></div>
+        ${full.recurring ? `<div class="sheet-row"><span class="ico">${calm() ? sym("repeat") : "🔁"}</span><div>Repeating event</div></div>` : ""}
+        ${full.location ? `<div class="sheet-row"><span class="ico">${calm() ? sym("pin") : "📍"}</span><div><a href="#" data-open="https://maps.apple.com/?q=${encodeURIComponent(full.location)}">${esc(full.location)}</a></div></div>` : ""}
+        ${(() => { const f = flightOf(full.title, full.location, full.notes); return f ? `<div class="sheet-row"><span class="ico">${calm() ? sym("plane") : "✈️"}</span><div><button class="btn primary small-btn" data-open="${esc(f.url)}">Track ${esc(f.label)} on Flightradar24</button></div></div>` : ""; })()}
+        ${full.meetLink ? `<div class="sheet-row"><span class="ico">${calm() ? sym("video") : "🎥"}</span><div><button class="btn primary small-btn" data-open="${esc(full.meetLink)}">Join meeting</button></div></div>` : ""}
+        ${full.notes ? `<div class="sheet-row"><span class="ico">${calm() ? sym("notes") : "📝"}</span><div class="notes">${esc(full.notes).replace(/\n/g, "<br>")}</div></div>` : ""}
       </div>
     </div>
     <div class="sheet-actions"></div>`;

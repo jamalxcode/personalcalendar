@@ -69,19 +69,41 @@ cat > "build/$APP/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 
-# Ad-hoc signature with a fixed designated requirement (the bundle ID), so macOS keeps the
-# Calendar/Reminders permission across updates instead of asking again after every build.
-codesign --force -s - -r='designated => identifier "company.sala.personalcalendar"' "build/$APP" >/dev/null 2>&1 \
-  || codesign --force -s - "build/$APP" >/dev/null 2>&1 || true
+# Signing. With a Developer ID (DEVELOPER_ID="Developer ID Application: Name (TEAMID)", set up in CI
+# from secrets — see docs/SIGNING.md) the app is signed with the hardened runtime and notarized, so
+# macOS opens it without "Open Anyway". Without one: an ad-hoc signature with a fixed designated
+# requirement (the bundle ID), so macOS keeps the Calendar/Reminders permission across updates.
+if [ -n "${DEVELOPER_ID:-}" ]; then
+  cat > build/entitlements.plist <<'ENT'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>com.apple.security.personal-information.calendars</key><true/>
+  <key>com.apple.security.personal-information.location</key><true/>
+  <key>com.apple.security.automation.apple-events</key><true/>
+</dict></plist>
+ENT
+  codesign --force --options runtime --timestamp --entitlements build/entitlements.plist \
+    -s "$DEVELOPER_ID" "build/$APP"
+  echo "✓ Signed with $DEVELOPER_ID"
+else
+  codesign --force -s - -r='designated => identifier "company.sala.personalcalendar"' "build/$APP" >/dev/null 2>&1 \
+    || codesign --force -s - "build/$APP" >/dev/null 2>&1 || true
+fi
 codesign -d -r- "build/$APP" 2>&1 | grep -i designated || true
 
 if [ "$MODE" = "--ci" ]; then
   ZIP="build/SmartCal-$VERSION-macos-arm64.zip"
-  # inside the zip the bundle keeps its old name so v1.6-and-earlier updaters still find it;
-  # the app renames itself to "Smart Cal.app" on first launch
-  rm -rf build/zip && mkdir -p build/zip
-  cp -R "build/$APP" "build/zip/Personal Calendar.app"
-  ditto -c -k --keepParent "build/zip/Personal Calendar.app" "$ZIP"
+  # the zip holds "Smart Cal.app", so a copy dragged into Applications replaces the installed one
+  ditto -c -k --keepParent "build/$APP" "$ZIP"
+  # notarize (needs the Developer ID signature and an app-specific password); staple the ticket so the
+  # app opens without a network check, then zip again with the ticket inside
+  if [ -n "${DEVELOPER_ID:-}" ] && [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_TEAM_ID:-}" ] && [ -n "${APPLE_APP_PASSWORD:-}" ]; then
+    xcrun notarytool submit "$ZIP" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
+    xcrun stapler staple "build/$APP"
+    rm -f "$ZIP" && ditto -c -k --keepParent "build/$APP" "$ZIP"
+    echo "✓ Notarized"
+  fi
   echo "✓ Packaged: $ZIP"
   exit 0
 fi

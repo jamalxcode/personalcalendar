@@ -69,12 +69,14 @@ It's a free, Fantastical-style calendar written in Go with Wails v3 — and it w
 
 ## Get it (Apple silicon, macOS 14+)
 
-1. Download **SmartCal-…-macos-arm64.zip** from the [latest release](https://github.com/jamalxcode/personalcalendar/releases/latest), unzip, and drag the app into **Applications**. (Inside the zip it's called "Personal Calendar.app" so very old versions can still update; it renames itself to **Smart Cal** on first launch.)
-2. The first time, macOS blocks it because it isn't signed with an Apple Developer ID: **System Settings → Privacy & Security → Open Anyway** (or in Terminal: `xattr -dr com.apple.quarantine "/Applications/Personal Calendar.app"`). Updates after that install themselves.
+1. Download **SmartCal-…-macos-arm64.zip** from the [latest release](https://github.com/jamalxcode/personalcalendar/releases/latest), unzip, and drag **Smart Cal.app** into **Applications** (replace the old one if asked).
+2. The first time, macOS blocks it because it isn't signed with an Apple Developer ID: **System Settings → Privacy & Security → Open Anyway** (or in Terminal: `xattr -dr com.apple.quarantine "/Applications/Smart Cal.app"`). Updates after that install themselves.
 3. **Allow** calendar access when asked.
 4. Google account not on the Mac yet? Click **Add Google…** in Smart Cal — it opens System Settings → Internet Accounts. Keep *Calendars* ticked and your calendars appear by themselves (iCloud and Exchange work too).
 
 **The AI:** paste an **OpenRouter** key (`sk-or-…`, from [openrouter.ai/keys](https://openrouter.ai/keys)) or an **OpenAI** key (`sk-…`) in Settings → AI. Smart Cal checks it with the service right away and shows exactly what it will use ("→ Uses gpt-4o-mini via OpenAI"). Paid models need a little credit — Smart Cal uses very little. Add a **backup AI** (ideally another company) for when the main one is down. No key? Simple lines like "dentist Thursday 3pm" still work.
+
+**Something wrong?** Settings → About → **Copy diagnostics**, then paste it into your report.
 
 **Menu bar full?** On a MacBook with a notch, macOS hides items that don't fit. ⌘-drag Smart Cal where you want it (it stays there), or turn on Settings → Menu bar → *Also show in the Dock* — that also lists it in Force Quit.
 
@@ -102,7 +104,9 @@ cd personalcalendar
 
 **Tests:** `go test ./...` on a Mac (the package uses cgo and EventKit). The AI test set runs against the real AI with `SMARTCAL_EVAL_KEY=sk-or-… go test -run TestAIEval -v` — add a line for every sentence it gets wrong.
 
-**Previewing the UI without a Mac:** load `frontend/` in Playwright with `/wails/runtime.js` routed to a small mock (see [LESSONS.md](LESSONS.md)). Every UI change in the design log was checked this way, light and dark, wide and compact.
+**Previewing the UI without a Mac:** `cd tools/ui-check && node check.js` loads `frontend/` in Playwright with `/wails/runtime.js` routed to a mock backend, checks the panel, Settings and week window (light, dark, calm, wide) and saves screenshots to `tools/ui-check/out/`.
+
+**Signing:** releases are ad-hoc signed until a Developer ID is added — see [docs/SIGNING.md](docs/SIGNING.md).
 
 **How changes ship:** straight to `main`, no feature branches. Bump `VERSION`, add a `## vX.Y.Z` section to [CHANGELOG.md](CHANGELOG.md) (it becomes the release notes in the app), push. The *Release* workflow runs vet and the tests, builds on a macOS runner and publishes `SmartCal-X.Y.Z-macos-arm64.zip` with its `.sha256`. A `VERSION` like `2.4.0-beta.1` becomes a pre-release that only *Get beta versions* installs. Pushes that don't change `VERSION` publish nothing.
 
@@ -131,6 +135,7 @@ cd personalcalendar
 | [docs/BUSINESS-RULES.md](docs/BUSINESS-RULES.md) | what Smart Cal does, as rules |
 | [docs/INTERFACE-RULES.md](docs/INTERFACE-RULES.md) | how it looks and behaves |
 | [docs/IDEAS.md](docs/IDEAS.md) | what could come next (and what was decided against) |
+| [docs/SIGNING.md](docs/SIGNING.md) | turning on Apple signing and notarization |
 | [LESSONS.md](LESSONS.md) | what building it taught us, by topic |
 | [CHANGELOG.md](CHANGELOG.md) | every release, in plain words |
 

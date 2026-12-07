@@ -56,7 +56,7 @@ const AR = {
   "To-dos": "المهام", "from Apple Reminders": "من تذكيرات Apple", "Allow Reminders": "السماح بالتذكيرات", "Show to-dos in the panel": "عرض المهام في اللوحة", "New to-dos": "المهام الجديدة",
   "Updates": "التحديثات", "Check now": "تحقق الآن", "Checks GitHub automatically every 6 hours.": "يتحقق من GitHub تلقائيًا كل ٦ ساعات.",
   "Update now": "حدّث الآن", "A new version is ready": "إصدار جديد جاهز", "Update": "تحديث",
-  "About Smart Cal": "حول Smart Cal", "Help & shortcuts": "المساعدة والاختصارات", "Quit Smart Cal": "إنهاء Smart Cal", "Quit app": "إنهاء التطبيق",
+  "About Smart Cal": "حول Smart Cal", "Copy diagnostics": "نسخ معلومات التشخيص", "Copied ✓": "تم النسخ ✓", "Couldn't copy": "تعذّر النسخ", "Help & shortcuts": "المساعدة والاختصارات", "Quit Smart Cal": "إنهاء Smart Cal", "Quit app": "إنهاء التطبيق",
   "from": "من", "Your week at a glance": "أسبوعك بلمحة",
   // help & login
   "Keyboard shortcuts": "اختصارات لوحة المفاتيح", "Start Smart Cal when you log in?": "تشغيل Smart Cal عند تسجيل الدخول؟", "Yes": "نعم", "Not now": "ليس الآن",

@@ -2,11 +2,29 @@
 
 Things worth doing that haven't been done yet. Pick by number, like the critiques. When one ships, move it to [DESIGN.md](../DESIGN.md) with the date and what was decided.
 
+## From the critique of 7 Dec 2026 (not picked yet)
+
+Picked and done in v2.6.0: 1 (signing — ready, waiting for a Developer ID), 2, 4, 5, 10.
+
+3. **A short checklist to run on the Mac after each update** — glass, arrow, switches, Settings size, the menu bar, an add, an alert.
+6. **The built-in reader first:** clear sentences (a time, a day, "remind me N days before") are read on the Mac — free, instant, offline; only unclear ones go to the AI.
+7. **Grow the AI test set from every miss** and run it before AI changes (the eval exists; feeding it is by hand).
+8. **Playful off by default** — today, the next event, the AI box; greetings, countdowns and tips when you turn it on.
+9. **The monochrome (template) menu bar icon by default**; the colour one as the option.
+11. **A shorter right-click menu:** Open, New Event, Settings…, Check for Updates…, Quit.
+12. **Snooze choices** (5 / 10 / 30 minutes) in the alert's buttons (Join / Snooze / Running late already use macOS's own buttons).
+13. **The Hijri date shown, not only on hover**, occasions marked in the month, all five prayer times as an option.
+14. **Event templates** ("Gym" → 1 hour, a set calendar, 30-minute alert). Birthdays already come from the Birthdays calendar.
+15. **A desktop widget** (WidgetKit) — needs the Developer ID too.
+16. **Split `app.js`** (3,800 lines) and `main.go` into views.
+17. **Run `tools/ui-check` in the Release workflow** before every build.
+18. **Fewer releases:** group small fixes into a beta, stable about once a week.
+
 ## From the critique of 12 Nov 2026 (not picked yet)
 
 1. **Sign and notarize with an Apple Developer ID** ($99/year). No "Open Anyway" on install, stable permissions, dependable notifications, and updates whose origin can be proven — the single biggest step from "personal project" to "proper Mac app".
 2. **Prove the menu bar fixes on real hardware** (v2.2.7, v2.3.9) — and if the item still hides, a small floating "today" chip as a fallback.
-3. **"Copy diagnostics" in About** — version, permissions, whether the menu bar item is visible, the last AI result, recent errors — so a problem report is one paste, not guesswork.
+3. ~~**"Copy diagnostics" in About**~~ (done in v2.6.0) — version, permissions, whether the menu bar item is visible, the last AI result, recent errors — so a problem report is one paste, not guesswork.
 4. **Run the browser-preview UI checks in CI before every release**, like the Go tests. They already exist (a Playwright script with a mocked backend); they just aren't in the repo or the workflow. Needed before splitting `app.js` further.
 10. **Hijri dates and Islamic occasions** next to the Gregorian date (and optional prayer times as faint marks in the day) — very Kuwait, and something Fantastical doesn't do well.
 13. **Birthdays from Contacts**, and **event templates** ("Gym" → 1 hour, a set calendar, 30-minute alert).

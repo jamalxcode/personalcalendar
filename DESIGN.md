@@ -20,6 +20,17 @@ technical lessons are in [LESSONS.md](LESSONS.md). The rules that came out of al
 
 ---
 
+## v2.6.0 — Critique: 1, 2, 4, 5 and 10 (7 Dec 2026)
+
+**Asked:** "critique the app, how can it be made better?" → an 18-point critique → "fix it all", then while that was under way "fix 1 2 4 5 10". Not picked: 3 (a Mac checklist after each update), 6 (local parser first), 7 (eval from misses), 8 (Playful off by default), 9 (template icon by default), 11 (shorter right-click menu), 12 (snooze choices — the notification buttons already exist), 13–15 (Hijri visible, templates, widget), 16 (split app.js), 17 (UI checks in CI), 18 (fewer releases) — moved to the ideas list.
+**Decided:**
+- **1 Signing:** can't be finished without an Apple Developer ID ($99/year), so everything else is in place: `build.sh` signs with the hardened runtime and entitlements (calendars, location, Apple Events) when `DEVELOPER_ID` is set and notarizes and staples with `notarytool`; the Release workflow imports the certificate into a temporary keychain from secrets and falls back to ad-hoc signing without them. Steps in docs/SIGNING.md.
+- **2 Zip name:** the zip now holds "Smart Cal.app". Every updater since v1.7 takes whatever .app is in the zip; only v1.6 and older needed the old name. The CI check unpacks it the same way.
+- **4 Copy diagnostics** (About): version, bundle path, macOS, Calendars/Reminders/notification permission, whether the menu bar item is hidden, AI model and provider (never the key), the last AI call, the last update check, the Look settings and the last 12 problems (update checks and installs). Copied with `pbcopy` from Go, which works in every window.
+- **5 What it understood:** the add toast reads "Added “title” · Tomorrow 11:30 AM · calendar · 🔔 reminder" (several: each, separated by semicolons), stays 10 s when it's long, and keeps Undo. Not a preview step: adding straight away with Undo stays the rule.
+- **10 Symbols:** one shared set (`frontend/icons.js`, SF Symbols-style SVG in currentColor) for the event card, rows, drafts, toasts, empty states and the week window. With Playful off, `richText()` swaps the working emoji for them; Playful keeps emoji. The menu bar uses the icon's badge instead of 🟠 when Playful is off (a plain ● when no icon shows), and "Leave now" alerts drop 🚗. Event-title emoji were already Playful-only.
+- The browser UI check moved from a scratch folder into `tools/ui-check/` (run by hand for now; in CI is idea 17).
+
 ## v2.5.2 — A downloaded copy didn't replace the old one (6 Dec 2026)
 
 **Asked:** (Settings still showing v2.4.5, downloads list with SmartCal-2.5.1 three times) "i did get 2.5.1 last time, it seems its not updating on github … check the actual binary, is it correct on github?"

@@ -47,8 +47,30 @@ jobs:
           go vet ./...
           go test ./...
 
+      - name: Import the Developer ID certificate (only when the secrets are set)
+        if: steps.v.outputs.exists == 'false'
+        env:
+          CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+        run: |
+          if [ -z "$CERT_P12" ]; then echo "No Developer ID secrets: ad-hoc signing"; exit 0; fi
+          KC="$RUNNER_TEMP/sign.keychain-db"; KCPW=$(uuidgen)
+          echo "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KCPW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPW" "$KC"
+          security import "$RUNNER_TEMP/cert.p12" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KCPW" "$KC" >/dev/null
+          security list-keychain -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          ID=$(security find-identity -v -p codesigning "$KC" | grep -o '"Developer ID Application:[^"]*"' | head -1 | tr -d '"')
+          echo "DEVELOPER_ID=$ID" >> "$GITHUB_ENV"
+
       - name: Build app
         if: steps.v.outputs.exists == 'false'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
         run: |
           sw_vers; xcodebuild -version || true; go version
           ./build.sh --ci

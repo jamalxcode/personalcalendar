@@ -96,6 +96,8 @@ Everything building Smart Cal taught us — the hard way, mostly. Grouped by top
 - **Ad-hoc signing proves integrity, not identity.** `codesign --verify --strict` plus a published SHA-256 catches damaged downloads; only a Developer ID would stop a swapped release.
 - **GitHub's API gives 60 requests an hour per IP without a token** — an office or shared network burns that quickly, and the answer is a bare 403. The website has no such limit: `/releases/latest` redirects to the newest tag, downloads live at `/releases/download/vX/…`, notes at `raw.githubusercontent.com/…/vX/CHANGELOG.md`, betas in `releases.atom`. Fall back to them.
 - **Single-instance handoff hides manual updates.** Open a new copy while the old one runs and the *old* one wins (it shows its panel; the new one quits). A newer copy has to stop older running ones before the lock check — and if the download's bundle name differs from the installed one, it lands beside it rather than replacing it.
+- **Name the download what it installs as.** Keeping "Personal Calendar.app" inside the zip for ancient updaters made every manual install land beside the real app.
+- **Signing can be wired up before you have the certificate:** sign and notarize only when the secrets exist, ad-hoc otherwise — the switch is then just adding secrets.
 - **"Up to date" can be right.** The updater only sees published releases; branch work reaches it after a merge to `main` with a new `VERSION`.
 
 ## Interface and behaviour

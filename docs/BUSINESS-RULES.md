@@ -28,6 +28,8 @@ What Smart Cal does, as rules. If the code and this page disagree, one of them i
   - "remind me 30 days before" becomes the alert; instructions to the app ("set the date for it", "put it in my calendar") are left out of the title;
   - it never invents an event: no date or time, no event.
 
+- **After an add,** the message says what was understood — title, day and time, calendar, reminder — with Undo.
+
 ## 3. Changing events
 
 - **Only when you ask.** The AI may change or delete an existing event only when your words ask for it ("move", "reschedule", "change", "push", "postpone", "cancel", "rename"… or the Arabic equivalents). Otherwise "10:00 drive geely" is a **new** event, even if a similar one exists.
@@ -89,6 +91,8 @@ What Smart Cal does, as rules. If the code and this page disagree, one of them i
 
 - **Checked** at launch and every 6 hours; stable releases only, or betas too with *Get beta versions*.
 - **If GitHub limits checks** (its API answers 403/429 — about 60 an hour per network without signing in), the check reads the public release page instead: same version, same download, same checks. If that fails too, the message says when the limit lifts and links the releases page.
+- **The download** is `SmartCal-X.Y.Z-macos-arm64.zip` holding "Smart Cal.app" ("Personal Calendar.app" before v2.6). Releases are ad-hoc signed; with a Developer ID in the project's secrets they're signed and notarized instead (docs/SIGNING.md).
+- **Copy diagnostics** (Settings → About) copies the version, app location, macOS, permissions, AI model and provider, the last AI call and update check, the Look settings and the last 12 problems. Never keys, event titles or notes.
 - **Installing by hand:** opening a downloaded copy that's newer than the installed one quits the older Smart Cal if it's running, moves the old copy in Applications to the Trash, and puts itself there as "Smart Cal.app" (the login item follows). An older copy opened while a newer one runs just shows the newer one.
 - **When there's a newer version:** a banner under today's date ("Smart Cal vX is available · Update now") and "· Update to vX" on the bottom line — both install directly.
 - **Installing:** download (with progress), check the SHA-256 published with the release and the app's signature, swap the app, restart. The menu bar shows "⬇︎ Updating 40%". Failures say what went wrong and that nothing changed.

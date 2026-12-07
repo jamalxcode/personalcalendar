@@ -978,13 +978,13 @@ func (a *App) checkTravel() {
 			sent := false
 			if a.notifOK {
 				sent = a.notif.SendNotification(notifications.NotificationOptions{
-					ID: "leave-" + key, Title: "🚗 Leave now for " + e.Title, Body: body,
+					ID: "leave-" + key, Title: a.leaveTitle(e.Title), Body: body,
 				}) == nil
 			}
 			if !sent {
 				a.showPanel()
 			}
-			a.wa.Event.Emit("alert", map[string]any{"title": "🚗 Leave now for " + e.Title, "body": body, "id": e.ID, "start": e.Start})
+			a.wa.Event.Emit("alert", map[string]any{"title": a.leaveTitle(e.Title), "body": body, "id": e.ID, "start": e.Start})
 		}
 	}
 }
@@ -1002,6 +1002,7 @@ func (a *App) checkForUpdate() (UpdateInfo, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 	defer cancel()
 	info, err := checkLatest(ctx, a.cfg.BetaUpdates)
+	noteProblem("update check", err)
 	if err == nil {
 		a.mu.Lock()
 		a.update = info
@@ -1239,12 +1240,18 @@ func (a *App) setTray(label string, evs []Event, now time.Time) {
 		return
 	}
 	soon := a.meetingSoon(evs, now)
+	withIcon := label == "" || a.cfg.MenuBarStyle == "icontime"
 	if label != "" && soon {
-		label = "🟠 " + label
+		switch {
+		case !a.cfg.NoPlayful:
+			label = "🟠 " + label
+		case !withIcon:
+			label = "● " + label // Playful off and no icon to badge: a plain dot
+		}
 	}
 	a.tray.SetLabel(label)
-	a.badge(soon && label == "")
-	trayShowImage(label == "" || a.cfg.MenuBarStyle == "icontime")
+	a.badge(soon && (label == "" || (a.cfg.NoPlayful && withIcon))) // Playful off: the icon's own dot, not an emoji
+	trayShowImage(withIcon)
 }
 
 // beginUpdate marks an update as running (menu bar: "⬇︎ Updating…"); false if one already is.
@@ -1284,6 +1291,14 @@ func (a *App) meetingSoon(evs []Event, now time.Time) bool {
 		return d > 0 && d <= time.Duration(mins)*time.Minute
 	}
 	return false
+}
+
+// leaveTitle: "Leave now for X" (with 🚗 in Playful mode)
+func (a *App) leaveTitle(title string) string {
+	if a.cfg.NoPlayful {
+		return "Leave now for " + title
+	}
+	return "🚗 Leave now for " + title
 }
 
 // badge the menu bar icon (orange dot) when a meeting is about to start

@@ -2,6 +2,14 @@
 
 Release notes shown in the app's Update panel come from the matching section here.
 
+## v2.6.0 — clearer and easier to trust
+
+- **After every add, Smart Cal says what it understood:** "Added “Get cup for Diana” · Tomorrow 11:30 AM · Personal · 🔔 30 min before". A wrong day, time or calendar shows straight away, with **Undo** next to it (it stays 10 seconds, longer while the pointer is on it)
+- **Copy diagnostics** in Settings → About puts the version, where the app is, permissions, the AI and update status and recent problems on the clipboard, ready to paste into a problem report. It never includes keys or events
+- **Calmer symbols:** with Playful off, the working emoji (🔁 📍 🌍 🔔 📝 ⚠️ 🗑, empty states, holiday tags, the week window's event card) are drawn as small monochrome symbols, like the Mac's own. The menu bar's 🟠 "meeting soon" becomes the icon's own dot, and the leave-now alert drops its 🚗. Playful keeps the emoji
+- **The download is now called "Smart Cal.app"**, so dragging it into Applications replaces the old copy instead of landing next to it
+- **Ready for Apple signing:** releases are signed with a Developer ID and notarized by Apple as soon as the certificate is added to the project (see docs/SIGNING.md). Until then they're signed the way they are today
+
 ## v2.5.2
 
 - **Installing by hand now actually updates.** The download unzips as "Personal Calendar.app" (so very old versions can still update themselves), which used to land *next to* your "Smart Cal.app" — and opening it while the old version was running just showed the old one. Now, when you open a newer copy, it quits the older Smart Cal, moves the old copy in Applications to the Trash, and takes its place as "Smart Cal.app" (the login item follows)

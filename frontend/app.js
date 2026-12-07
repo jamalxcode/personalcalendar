@@ -3,6 +3,7 @@ import { popMenu, pickDate, pickDuration, laterBy } from "./menu.js";
 import { pad, startOfMonth, startOfDay, addDays, sameDay, dayKey, dateVal, timeVal, fromInputs } from "./dates.js";
 import { flightOf, flyingSoon } from "./flights.js";
 import { hijriText, occasion, prayerTimes } from "./seasons.js";
+import { sym, isym } from "./icons.js";
 
 // ---------- Go bridge ----------
 const SVC = "main.CalService.";
@@ -82,7 +83,7 @@ function macKeys(accel) {
 let toastTimer;
 function toast(msg, isErr = false) {
   const t = $("toast");
-  t.textContent = msg;
+  t.innerHTML = richText(msg);
   t.className = "toast" + (isErr ? " err" : "");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.add("hidden"), isErr ? 5000 : 2400);
@@ -715,7 +716,7 @@ function renderGroups(list, events, { now, showPast, spread, dayOnly, from }) {
 
 function holidayTags(hols) {
   const w = el("div", "hol-tags");
-  [...new Set(hols.map((h) => h.title))].forEach((t) => w.append(el("span", "hol-tag", "🎉 " + t)));
+  [...new Set(hols.map((h) => h.title))].forEach((t) => { const tag = el("span", "hol-tag"); tag.innerHTML = richText("🎉 " + t); w.append(tag); });
   return w;
 }
 
@@ -729,7 +730,9 @@ function syncHint() {
 
 function emptyState(icon, text) {
   const d = el("div", "empty");
-  d.append(el("div", "big", icon), el("div", "", text));
+  const big = el("div", "big", icon);
+  if (!playful() && EMPTY_SYM[icon]) big.innerHTML = sym(EMPTY_SYM[icon]);
+  d.append(big, el("div", "", text));
   return d;
 }
 
@@ -745,9 +748,11 @@ function eventRow(e, now) {
   if (e.allDay) when.textContent = "all-day";
   else when.append(el("div", "", fmtTime(e.s)), el("div", "end", fmtTime(e.e)));
   const body = el("div", "body");
-  body.append(el("div", "title", withEmoji(e) + (e.recurring ? " 🔁" : "")));
+  const ttl = el("div", "title", withEmoji(e));
+  if (e.recurring) ttl.insertAdjacentHTML("beforeend", " " + (playful() ? "🔁" : isym("repeat")));
+  body.append(ttl);
   const meta = [tzNote(e) ? "🌍 " + tzNote(e) : "", e.location, e.meetLink && !e.location ? "Online meeting" : "", S.calendars.length > 1 ? e.calendar : ""].filter(Boolean).join(" · ");
-  if (meta) body.append(el("div", "meta", meta));
+  if (meta) { const m = el("div", "meta"); m.innerHTML = richText(meta); body.append(m); }
   const tools = el("div", "tools");
   const fl = flightOf(e.title, e.location);
   if (fl) {
@@ -764,6 +769,7 @@ function eventRow(e, now) {
   }
   if (e.writable !== false) {
     const del = el("button", "del", "🗑");
+    if (!playful()) del.innerHTML = sym("trash");
     del.title = "Delete";
     del.onclick = (ev) => { ev.stopPropagation(); deleteEvent(e); };
     tools.append(del);
@@ -840,21 +846,6 @@ function sheetHeader(title, color, backLabel = "‹ Back", onBack = closeSheet) 
   return h;
 }
 
-// small monochrome symbols for the event card (SF Symbols style, drawn with currentColor)
-const SYM = {
-  calendar: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-  repeat: '<path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/>',
-  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>',
-  pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
-  plane: '<path d="M10.5 13.5 3 11l1.5-1.5 8 .5 4-4.5a2 2 0 0 1 3 3l-4.5 4 .5 8L14 22l-2.5-7.5L8 18v2.5L6.5 22 5 19l-3-1.5L3.5 16H6z"/>',
-  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5-3v9l-5-3z"/>',
-  person: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
-  people: '<circle cx="9" cy="8.5" r="3.3"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0M15.5 5.5a3.3 3.3 0 0 1 0 6.3M18 13.6a6.5 6.5 0 0 1 3.5 5.9"/>',
-  notes: '<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>',
-  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5z"/>',
-};
-const sym = (name) => `<svg class="sym" viewBox="0 0 24 24" aria-hidden="true">${SYM[name] || ""}</svg>`;
 
 
 const linkify = (t) => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="#" data-open="$1">$1</a>').replace(/\n/g, "<br>");
@@ -1069,7 +1060,7 @@ function renderEdit(d, mode) {
       try {
         const cl = await go("CheckClashes", dr, mode === "edit" ? d.id : "");
         $("fClash").classList.toggle("hidden", !cl.length);
-        $("fClash").textContent = cl.length ? `⚠️ Overlaps ${cl.map((c) => `“${c.title}” ${fmtTime(new Date(c.start))}`).join(", ")}` : "";
+        $("fClash").innerHTML = cl.length ? richText(`⚠️ Overlaps ${cl.map((c) => `“${c.title}” ${fmtTime(new Date(c.start))}`).join(", ")}`) : "";
       } catch (_) {}
     }, 250);
   }
@@ -1475,6 +1466,16 @@ function applyState(st) {
 // =====================================================================
 
 const playful = () => S.playful !== false;
+// richText: a line of text as HTML, with the working emoji (⚠️ 🔁 📍 🌍 🔔 📝 🎉) drawn as small
+// monochrome symbols unless Playful is on
+const RICH = { "⚠️": "warn", "🔁": "repeat", "📍": "pin", "🌍": "globe", "🔔": "bell", "📝": "notes", "🎉": "star", "🗑": "trash" };
+const RICH_RE = new RegExp(Object.keys(RICH).map((k) => k.replace(/\uFE0F/g, "\uFE0F?")).join("|") + "\\s?", "gu");
+function richText(str) {
+  const h = esc(str);
+  return playful() ? h : h.replace(RICH_RE, (m) => isym(RICH[m.trim()] || RICH[m.trim() + "\uFE0F"] || ""));
+}
+const richEl = (cls, str) => { const d = el("div", cls); d.innerHTML = richText(str); return d; };
+const EMPTY_SYM = { "📅": "calendar", "🔍": "search", "⏳": "clock", "☀️": "sun", "🌴": "calendar" };
 
 // ---------- emojis ----------
 const EMOJI_RULES = [
@@ -1861,14 +1862,17 @@ function toastAction(msg, label, fn, redo) {
   const box = $("toast");
   box.innerHTML = "";
   box.className = "toast";
-  box.append(el("span", "", msg));
+  const m = el("span", "");
+  m.innerHTML = richText(msg);
+  box.append(m);
   const b = el("button", "toast-btn", label);
   b.onclick = () => { box.classList.add("hidden"); fn(); };
   box.append(b);
-  // goes away after 6 s — but not while the pointer is on it (so Undo stays reachable)
+  // goes away after 6 s (10 s for a longer line, like what an add understood) — but not while the
+  // pointer is on it (so Undo stays reachable)
   clearTimeout(toastTimer);
   const hide = () => { if (box.matches(":hover")) { toastTimer = setTimeout(hide, 1500); return; } box.classList.add("hidden"); };
-  toastTimer = setTimeout(hide, 6000);
+  toastTimer = setTimeout(hide, msg.length > 50 ? 10000 : 6000);
 }
 
 // ---------- day timeline with drag-to-reschedule ----------
@@ -2538,13 +2542,13 @@ function renderAI() {
   if (r.kind === "update" && r.target && r.draft) {
     const t = r.target, d = r.draft;
     const cmp = el("div", "ai-compare");
-    cmp.innerHTML = `<div class="was"><span class="muted small">Now</span><b>${esc(t.title)}</b><div>${esc(whenText(t.start, t.end, t.allDay))}</div>${t.location ? `<div class="muted">📍 ${esc(t.location)}</div>` : ""}</div>
+    cmp.innerHTML = `<div class="was"><span class="muted small">Now</span><b>${esc(t.title)}</b><div>${esc(whenText(t.start, t.end, t.allDay))}</div>${t.location ? `<div class="muted">${playful() ? "📍 " : isym("pin")}${esc(t.location)}</div>` : ""}</div>
       <div class="arrow">→</div>
-      <div class="will"><span class="muted small">After</span><b>${esc(d.title)}</b><div>${esc(whenText(d.start, d.end, d.allDay))}</div>${d.location ? `<div class="muted">📍 ${esc(d.location)}</div>` : ""}${d.repeatText ? `<div class="muted">🔁 ${esc(d.repeatText)}</div>` : ""}</div>`;
+      <div class="will"><span class="muted small">After</span><b>${esc(d.title)}</b><div>${esc(whenText(d.start, d.end, d.allDay))}</div>${d.location ? `<div class="muted">${playful() ? "📍 " : isym("pin")}${esc(d.location)}</div>` : ""}${d.repeatText ? `<div class="muted">🔁 ${esc(d.repeatText)}</div>` : ""}</div>`;
     card.append(cmp);
     if (t.recurring) card.append(el("div", "muted small", r.allFuture ? "Applies to this and all future events" : "Applies to this occurrence only"));
     const cl = (r.clashes || [])[0] || [];
-    if (cl.length) card.append(el("div", "clash", `⚠️ Overlaps ${cl.map((c) => `“${c.title}”`).join(", ")}`));
+    if (cl.length) card.append(richEl("clash", `⚠️ Overlaps ${cl.map((c) => `“${c.title}”`).join(", ")}`));
   }
   if (r.kind === "delete" && r.target) {
     card.append(eventRow(withDates([r.target])[0], new Date()));
@@ -2664,9 +2668,9 @@ function renderDrafts() {
       meta.push("🔔 " + alarmText(d.allDay && m % 1440 === 0 ? `days9:${m / 1440}` : String(m), d.allDay));
     }
     if (d.notes) meta.push("📝 " + d.notes);
-    if (meta.length) card.append(el("div", "draft-meta", meta.join("   ")));
+    if (meta.length) card.append(richEl("draft-meta", meta.join("   ")));
     const cl = draftClashes[i] || [];
-    if (cl.length) card.append(el("div", "clash", `⚠️ Overlaps ${cl.map((c) => `“${c.title}” ${fmtTime(new Date(c.start))}`).join(", ")}`));
+    if (cl.length) card.append(richEl("clash", `⚠️ Overlaps ${cl.map((c) => `“${c.title}” ${fmtTime(new Date(c.start))}`).join(", ")}`));
     if (writable.length > 1) {
       const row = el("div", "draft-cal");
       const sw = el("span");
@@ -2777,6 +2781,22 @@ async function moveDraftsTo(day) {
   toast(`Moved to ${day.toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" })} — press Add to save it`);
 }
 
+// understoodText: what Smart Cal understood, in one line — "“Get cup for Diana” · Tomorrow 11:30 · Personal · 🔔 30 min before"
+// shown after an add so a wrong day, time or calendar is caught straight away (Undo is right there)
+function understoodText(d) {
+  const s = new Date(d.start), now = new Date();
+  const day = s - startOfDay(now) < 7 * 864e5 && s >= startOfDay(now) ? dayLabel(s, now)
+    : s.toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short", ...(s.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
+  const parts = [`“${d.title}”`, d.allDay ? `${day} · ${tr("all day")}` : `${day} ${fmtTime(s)}`];
+  const cal = (S.calendars || []).find((c) => c.id === (d.calendarId || S.defaultCalendar)) || (S.calendars || []).find((c) => c.primary);
+  if (cal) parts.push(cal.name);
+  if (d.reminderMinutes > 0) {
+    const m = d.reminderMinutes;
+    parts.push("🔔 " + alarmText(d.allDay && m % 1440 === 0 ? `days9:${m / 1440}` : String(m), d.allDay));
+  }
+  return parts.join(" · ");
+}
+
 function clearDrafts() { drafts = []; draftClashes = []; aiResult = null; renderDrafts(); $("drafts").innerHTML = ""; $("quick").focus(); }
 
 async function addDrafts() {
@@ -2791,7 +2811,7 @@ async function addDrafts() {
     applyState(r.state);
     afterChange();
     celebrate("add");
-    toastAction(n === 1 ? `Added “${first.title}”` : `Added ${n} events`, "Undo", () => undoAdd(r.created, list.map((d) => repeats(d.repeat))));
+    toastAction(n === 1 ? `${tr("Added")} ${understoodText(first)}` : `${tr("Added")} ${n}: ${list.map(understoodText).join("; ")}`, "Undo", () => undoAdd(r.created, list.map((d) => repeats(d.repeat))));
     flashDay(new Date(first.start));
     if (QUICK_WIN) quickDone();
   } catch (err) {
@@ -3260,6 +3280,12 @@ function wire() {
   $("aboutBtn").onclick = () => go("ShowAbout");
   $("helpBtn").onclick = () => (SETTINGS_WIN ? showHelp() : showHelp());
   $("quitBtn2").onclick = () => go("Quit");
+  $("diagBtn").onclick = async () => {
+    const b = $("diagBtn");
+    try { await go("CopyDiagnostics"); b.textContent = tr("Copied ✓"); }
+    catch (e) { b.textContent = tr("Couldn't copy"); b.title = errMsg(e); }
+    setTimeout(() => (b.textContent = tr("Copy diagnostics")), 2000);
+  };
   document.querySelectorAll(".about-group [data-open]").forEach((a) => { a.onclick = (ev) => { ev.preventDefault(); go("OpenURL", a.dataset.open); }; });
   document.querySelectorAll("#tabs button").forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
   $("allowRem").onclick = async () => { try { applyState(await go("AllowReminders")); renderRemStatus(); } catch (err) { toast(errMsg(err), true); } };

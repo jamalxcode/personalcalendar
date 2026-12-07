@@ -28,4 +28,4 @@ jobs:
       - name: Check the release zip the way the updater does
         run: |
           rm -rf build/unz && ditto -x -k build/SmartCal-*-macos-arm64.zip build/unz
-          codesign --verify --strict "build/unz/Personal Calendar.app" && echo "unpacked signature ok"
+          codesign --verify --strict "build/unz/Smart Cal.app" && echo "unpacked signature ok"

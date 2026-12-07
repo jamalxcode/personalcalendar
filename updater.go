@@ -287,7 +287,7 @@ func installUpdate(ctx context.Context, info UpdateInfo, progress func(UpdateSte
 	if out, err := exec.Command("ditto", "-x", "-k", zipPath, unz).CombinedOutput(); err != nil {
 		return fmt.Errorf("unzip failed: %s", strings.TrimSpace(string(out)))
 	}
-	// the zip holds one .app (named "Personal Calendar.app" so older versions' updaters still work)
+	// the zip holds one .app ("Smart Cal.app"; "Personal Calendar.app" before v2.6)
 	newApp := ""
 	if ents, err := os.ReadDir(unz); err == nil {
 		for _, e := range ents {
