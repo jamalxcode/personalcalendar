@@ -1186,3 +1186,110 @@ body.settings-win.popover .shell, body.quick-win.popover .shell { margin-top: 0;
 .extras-body .recap { margin: 0; }
 .extras-week { align-self: flex-start; }
 .sym.inl { width: 12px; height: 12px; vertical-align: -1.5px; margin-right: 2px; stroke-width: 1.8; opacity: .85; }
+
+/* ======================= v2.7: calmer, slimmer ======================= */
+/* #1 The AI box rests as one slim line; it grows and takes the highlight colour when you use it */
+.quick { transition: border-color .15s, box-shadow .15s, padding .15s, margin .15s; }
+.quick:not(.working):not(.tall):has(textarea:placeholder-shown) {
+  padding: 5px 8px; gap: 8px; margin-bottom: 6px; border-radius: 10px;
+  border: 1px solid var(--line); box-shadow: none; background: var(--card);
+}
+.quick:not(.working):not(.tall):has(textarea:placeholder-shown) .spark {
+  width: 24px; height: 24px; border-radius: 7px; box-shadow: none;
+}
+.quick:not(.working):not(.tall):has(textarea:placeholder-shown) .spark svg { width: 15px; height: 15px; }
+.quick:not(.working):not(.tall):has(textarea:placeholder-shown) textarea { margin-top: 0; }
+.quick:not(.working):not(.tall):has(textarea:placeholder-shown) .clip-btn { opacity: .55; }
+.quick:not(:focus-within):hover { border-color: rgba(var(--accent-rgb), .45); }
+.quick:focus-within:not(.working):not(.tall):has(textarea:placeholder-shown) { border-color: rgba(var(--accent-rgb), .6); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .12); }
+
+/* #5 The highlight colour is kept for today, the next event, the selection and main buttons;
+   everything else goes neutral so those stand out */
+.day.has .num { background: rgba(120, 120, 128, .16); }
+.day.has.busy .num { background: rgba(120, 120, 128, .30); }
+.day.today.has .num, .day.today .num { background: var(--accent); color: #fff; }
+.day.curweek { background: var(--faint); }
+#todos:not(:empty) { border: 1px solid var(--line); background: var(--card); }
+#todos:not(:empty) .todo-head, #todos:not(:empty) h3 { color: var(--fg); }
+@media (prefers-contrast: more) { #todos:not(:empty) { border-color: var(--fg); } }
+
+/* #6 Change card: one column, old values struck through */
+.chg { display: flex; flex-direction: column; gap: 6px; padding: 9px 11px; border-radius: 10px; background: var(--card); box-shadow: var(--shadow); }
+.chg-row { display: grid; grid-template-columns: 54px 1fr; gap: 8px; align-items: baseline; }
+.chg-k { font-size: 11px; color: var(--muted); }
+.chg-v { min-width: 0; overflow-wrap: anywhere; }
+.chg-v { display: flex; flex-direction: column; gap: 1px; }
+.chg-v s { color: var(--muted); font-size: 12px; text-decoration-thickness: 1px; }
+.chg-v .new { font-weight: 650; color: var(--accent-ink); }
+.chg-v .arr { display: none; }
+@media (prefers-color-scheme: dark) { .chg-v .new { color: var(--accent-2); } }
+.chg-title { font-weight: 650; font-size: 14px; }
+.chg-same { color: var(--muted); }
+
+/* #7 live preview while typing */
+.ghost {
+  display: flex; align-items: center; gap: 7px; margin: -2px 14px 8px; padding: 4px 9px; border-radius: 8px;
+  border: 1px dashed rgba(var(--accent-rgb), .5); color: var(--muted); font-size: 12px; min-width: 0;
+  animation: ghostIn .18s ease-out;
+}
+.ghost-dot { width: 7px; height: 7px; border-radius: 50%; border: 1.5px dashed var(--accent); flex: none; }
+.ghost-when { color: var(--fg); font-weight: 600; white-space: nowrap; }
+.ghost-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+@keyframes ghostIn { from { opacity: 0; transform: translateY(-3px); } }
+.day.ghosted .num { outline: 1.5px dashed var(--accent); outline-offset: 1px; animation: ghostPulse 1.6s ease-in-out infinite; }
+@keyframes ghostPulse { 50% { outline-color: rgba(var(--accent-rgb), .3); } }
+.quick:not(.working):not(.tall):has(textarea:placeholder-shown) .enter-hint { display: none; }
+.quick:not(.working):not(.tall):has(textarea:placeholder-shown) .quick-side { align-self: center; }
+.quick:not(.working):not(.tall):has(textarea:placeholder-shown) .clip-btn { width: 22px; height: 22px; }
+
+/* #15 mascot reactions: a tiny mascot in the Today line, and short shake/hop animations */
+.mini-mascot { width: 17px; height: 17px; flex: none; align-self: center; margin-inline-end: 1px; display: inline-block; }
+.mini-mascot .mascot-svg { filter: none; }
+.react-shake { animation: reactShake .5s ease-in-out 2 !important; }
+.react-hop { animation: reactHop .55s cubic-bezier(.3, 1.6, .5, 1) !important; }
+@keyframes reactShake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes reactHop { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-5px) scale(1.08, .94); } }
+body.reduce-motion .react-shake, body.reduce-motion .react-hop { animation: none !important; }
+
+/* #16 day progress ring around today's date */
+.day.today.prog .num { position: relative; }
+.day.today.prog .num::after {
+  content: ""; position: absolute; inset: -3.5px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(var(--accent) calc(var(--p, 0) * 360deg), rgba(var(--accent-rgb), .18) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+}
+.day.today .num.sparkle { animation: sparkle 1.5s ease-out; }
+@keyframes sparkle {
+  0% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), .55), 0 0 0 0 rgba(255, 197, 61, .6); }
+  60% { box-shadow: 0 0 0 9px rgba(var(--accent-rgb), 0), 0 0 0 14px rgba(255, 197, 61, 0); }
+  100% { box-shadow: none; }
+}
+
+/* #19 Year view: heat-map, bigger days, month totals, drag to select a range */
+.minical.year-mode .grid { grid-template-columns: repeat(3, 1fr); gap: 10px 12px; padding-top: 4px; }
+body.wide .minical.year-mode .grid { grid-template-columns: repeat(3, 1fr); }
+.ym { display: flex; flex-direction: column; align-self: start; padding: 4px 4px 6px; border-radius: 9px; text-align: start; background: none; box-shadow: none; }
+.ym:hover { background: none; }
+.ym.cur { background: var(--faint); box-shadow: none; }
+.ym-name { display: flex; align-items: baseline; gap: 5px; font-size: 12px; font-weight: 700; padding: 1px 3px 4px; border-radius: 5px; text-align: start; width: max-content; }
+.ym-name:hover { background: var(--faint); }
+.ym.cur .ym-name { color: var(--accent); }
+.ym-n { font-size: 10px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ym-grid { gap: 2px; touch-action: none; }
+.ym-grid i { height: 12px; border-radius: 3px; background: rgba(120, 120, 128, .12); cursor: default; }
+.ym-grid i.pad { background: transparent; }
+.ym-grid i.wk { background: rgba(120, 120, 128, .07); }
+.ym-grid i.lv1 { background: rgba(var(--accent-rgb), .25); }
+.ym-grid i.lv2 { background: rgba(var(--accent-rgb), .45); }
+.ym-grid i.lv3 { background: rgba(var(--accent-rgb), .68); }
+.ym-grid i.lv4 { background: var(--accent); }
+.ym-grid i.today { box-shadow: 0 0 0 1.5px var(--fg); }
+.ym-grid i:not(.pad):hover { outline: 1.5px solid var(--fg); outline-offset: 0; }
+.ym-grid i.in-sel { box-shadow: 0 0 0 1.5px var(--accent-ink), inset 0 0 0 20px rgba(var(--accent-rgb), .25); }
+@media (prefers-color-scheme: dark) { .ym-grid i.in-sel { box-shadow: 0 0 0 1.5px #fff, inset 0 0 0 20px rgba(var(--accent-rgb), .35); } }
+.yr-range { margin: 10px 2px 4px; padding: 8px 10px; border-radius: 10px; background: var(--card); box-shadow: var(--shadow); animation: ghostIn .18s ease-out; }
+.yr-head { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.yr-head .icon-btn { margin-inline-start: auto; }
+.yr-day { font-size: 11px; font-weight: 700; color: var(--muted); margin: 8px 0 3px; }
+.yr-range .ev { margin-bottom: 4px; }

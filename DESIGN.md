@@ -20,6 +20,20 @@ technical lessons are in [LESSONS.md](LESSONS.md). The rules that came out of al
 
 ---
 
+## v2.7.0 — UI critique: 1 2 3 5 6 7 15 16 19 20 (26 Dec 2026)
+
+**Asked:** "critique the user interface of the app, give me 20 ways of making it better and more fun to use" → a 20-point list → "do 1 2 3 5 6 7 15 16 19 20". The critique was partly written against an older panel: #2 (drop the brand line) and #3 (one-line greeting) were already true since v2.4–2.5, so they were reported as done rather than rebuilt. Not picked: 4 (today strip), 8 (rotating examples), 9 (⌘K palette), 10 (drag to create), 11 (swipe), 12 (hover actions), 13 (right-click — exists), 14 (haptics), 17 (streak card), 18 (themes) — on the ideas list.
+**Decided:**
+- **1 Slim AI box:** when empty it's a thin line (24 pt wand, 1 pt neutral border) — about half the old height — and it grows and turns accent-coloured with text. Done in CSS with `:has(textarea:placeholder-shown)`, so focus alone (the panel focuses the box when it opens) doesn't make it big.
+- **5 Calm colours:** the accent is kept for today, the next event, selection, primary buttons and links. Event days are tinted neutral grey (still bold, still dotted by calendar colour); the current-week band, the to-do frame (v2.4.5's accent border becomes a neutral one) and the resting AI box go neutral.
+- **6 Change card:** one column — Title (if changed), When, Place, Repeats — the old value struck through and muted, the new one beneath it in the accent ink. Replaces the two half-width "Now → After" boxes that wrapped long titles to four lines.
+- **7 Live preview:** a new `PeekParse` (Go) runs the offline parser on each pause in typing (260 ms) — no AI, nothing added. The dashed line under the box shows day · time · title, and the month marks that day with a pulsing dashed ring. Skipped for questions and change/delete phrases, multi-line pastes and while a preview or busy state is up. The AI still decides when you press Return.
+- **15 Mascot reactions:** a 17 pt mascot sits in the Today line (Playful). `mascotReact()` overrides the mood for 2.6 s: clash → worried + shake (once per draft, not on every redraw), add → hop, to-dos all done → ecstatic, error toast → worried. A free weekend day makes it sleepy.
+- **16 Progress ring:** a conic-gradient ring around today's number, updated every minute; the span is 9:00–17:00 stretched to the day's first and last timed events. The existing "Day clear!" moment now also sparkles today's date.
+- **19 Year view:** three columns, 12 pt cells in five shades (0, 1, 2, 3, 4+ events), month totals, day counts in tooltips. Click a day → month view with that day open; click a month's name → that month; drag across cells → a card under the grid lists every event in the range (from `EventsBetween`, up to 60 rows).
+- **20 Motion:** `slideIn()` (grid, list, wide agenda; mirrored in Arabic), `growSheet()` (the event card grows from the clicked row's rectangle — a FLIP with the Web Animations API) and `foldAway()` (a deleted row collapses before the list redraws). ~0.2 s each, all skipped with Reduce Motion.
+- UI checks gained `ghost`, `change`, `year` (with a drag), `year-wide` and `motion`.
+
 ## v2.6.0 — Critique: 1, 2, 4, 5 and 10 (7 Dec 2026)
 
 **Asked:** "critique the app, how can it be made better?" → an 18-point critique → "fix it all", then while that was under way "fix 1 2 4 5 10". Not picked: 3 (a Mac checklist after each update), 6 (local parser first), 7 (eval from misses), 8 (Playful off by default), 9 (template icon by default), 11 (shorter right-click menu), 12 (snooze choices — the notification buttons already exist), 13–15 (Hijri visible, templates, widget), 16 (split app.js), 17 (UI checks in CI), 18 (fewer releases) — moved to the ideas list.

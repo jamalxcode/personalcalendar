@@ -30,7 +30,7 @@ How Smart Cal looks and behaves. New UI follows these; when a rule changes, chan
 
 1. **Today's date**, 17 pt bold, full width: weekday in the highlight colour, day and month, the year muted — "**Friday** 13 November 2026". A soft tint behind it follows the time of day (dawn, day, golden hour, evening, night; none with Increase Contrast). The Hijri date and the greeting are in its tooltip. Shrinks (to 13 pt at most) rather than being cut off. On occasions a line under it: "🇰🇼 Happy National Day!", "🌙 Ramadan Kareem · day 12 · Iftar 17:47 · Suhoor ends 4:54".
 2. **Update banner** when a newer version exists ("Smart Cal vX is available · Update now"), or the green **"✓ Updated to vX — all good"** once after an update.
-3. **The AI box** — one line when empty, growing up to five lines with what you type — with the "working" line and, when the AI couldn't do it, the **reason**, both under the box.
+3. **The AI box** — a slim line when empty (small wand, thin neutral border), growing up to five lines and taking the highlight colour as you type — with the "working" line and, when the AI couldn't do it, the **reason**, both under the box. While you type a new event, a dashed **live preview** line under the box shows Smart Cal's own reading (day · time · title), and that day gets a dashed ring in the month; questions and changes don't get one.
 4. **The preview** of what the AI understood (when there is one), with "Not added yet · Cancel · Add".
 5. **The Today line** — "› Today · ☀️ 24° · Ali's birthday in 6 days", closed by default: weather, greeting and mascot, countdowns, the weekly recap, tips and "This week". The panel stays calm; the extras are one click away.
 6. **Wide layout:** left — the month (or Year), countdowns, the to-dos (framed in the highlight colour) and, when there's room below them, the next month; right — the agenda (Month/Year), the week as lines (Week) or the day's timeline (Day). **Compact:** the month or a week strip, to-dos and the upcoming list in one column.
@@ -52,11 +52,16 @@ How Smart Cal looks and behaves. New UI follows these; when a rule changes, chan
 - **Countdowns** are chips with a ring that fills over the last 30 days.
 - **Empty days** get a friendly line, not just "Nothing planned".
 
+- **Today's date in the month** has a thin progress ring that fills over the working day (from the earlier of 9:00 and the first event to the later of 17:00 and the last).
+- **Year view** is a heat-map: three columns of months, one cell per day in four shades (darker = busier), the month's event total by its name and each day's count on hover. Click a day to open it, a month's name to go to it; drag across days to list everything in that range below.
+
 ## 5. Buttons, menus and cards
 
 - **Destructive on the far left, the main action on the far right**, the rest in a **⋯** menu — so a row of buttons never wraps.
 - **Pop-up menus look and behave like Mac menus:** right-click opens at the pointer; nothing is highlighted when opened with the mouse, the first item when opened from the keyboard; ↑↓ move, Esc closes. Hints (dates) are grey on the right; destructive items are red, last, after a separator.
 - **The reschedule menu** (events and to-dos): Today · Tomorrow · In 2 days · In 3 days · Next week (each with its date in grey) · After… (a box with quick choices and "After [n] [unit] · Move") · Pick a date… · then Open/Edit/Duplicate or Mark as done, and Delete last.
+- **AI change previews** are one column: each detail once, the old value struck through and muted, the new value under it in the highlight colour.
+- **Motion** is short (about 0.2 s) and means something: lists and the month slide the way you step, an event card grows out of the row you clicked, a deleted row folds away, the mascot hops or winces. Everything stops with Reduce Motion.
 - **Confirmations** only for things Undo can't fix; Cancel on the left, the verb on the right ("Delete", not "Yes").
 - **Labels are verbs and plain words:** "Update now", "Pin as Countdown", "Pick a date…" (an ellipsis when more input follows).
 
@@ -82,7 +87,7 @@ How Smart Cal looks and behaves. New UI follows these; when a rule changes, chan
 
 ## 8. Colour
 
-- **The highlight colour** (yours, or the Mac's) for today, the selection, primary buttons, the update banner and links.
+- **The highlight colour** (yours, or the Mac's) for today, the next event, the selection, primary buttons, the update banner and links — and nothing else. Days with events are tinted neutral grey; the current week, the to-do list and the resting AI box use neutral lines.
 - **Red** (#d93036) for destructive actions, errors and the now line; **green** (#2fa36b) for success; **orange** for warnings (the AI read something without AI, a meeting is about to start).
 - **Contrast** holds in light and dark; tinted backgrounds are low-alpha versions of the accent.
 

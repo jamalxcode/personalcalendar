@@ -2,6 +2,20 @@
 
 Things worth doing that haven't been done yet. Pick by number, like the critiques. When one ships, move it to [DESIGN.md](../DESIGN.md) with the date and what was decided.
 
+## From the UI critique of 26 Dec 2026 (not picked yet)
+
+Picked and done in v2.7.0: 1, 5, 6, 7, 15, 16, 19, 20 (2 and 3 were already done).
+
+4. **A "Today" strip** under the header: a small horizontal timeline of today with a moving "now" marker.
+8. **Rotating examples** in the AI box's placeholder ("move gym to 7", "what's free Thursday?", "paste a screenshot").
+9. **Command palette (⌘K):** jump to a date, open settings, switch views, new event — one search for everything.
+10. **Drag to create** in the Day view, with the time shown as you drag.
+11. **Two-finger swipe** to change day, week or month.
+12. **Quick actions on hover** on event rows (done, snooze, directions, track flight).
+14. **Trackpad haptics** when a dragged event drops or a change is confirmed.
+17. **A weekly recap card** to share as an image ("12 events, 3 flights, 2 free evenings").
+18. **Themes:** Midnight, Paper and Neon, with a cross-fade.
+
 ## From the critique of 7 Dec 2026 (not picked yet)
 
 Picked and done in v2.6.0: 1 (signing — ready, waiting for a Developer ID), 2, 4, 5, 10.

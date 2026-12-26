@@ -13,6 +13,7 @@ const errMsg = (e) => (e && (e.message || e.toString())) || "Something went wron
 // ---------- state ----------
 let S = { events: [], calendars: [], use24h: false, connected: false, hasKey: false, hasCreds: false };
 let drafts = [];
+let ghost = null, peekTimer = null, peekSeq = 0; // #7 live preview while typing
 let busy = false;
 let viewMonth = startOfMonth(new Date());
 let selectedDay = null;
@@ -87,6 +88,7 @@ function toast(msg, isErr = false) {
   t.className = "toast" + (isErr ? " err" : "");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.add("hidden"), isErr ? 5000 : 2400);
+  if (isErr && typeof mascotReact === "function") mascotReact("oops");
 }
 function confirmBox(html) {
   return new Promise((res) => {
@@ -168,7 +170,7 @@ function fillMonth(grid, first, events, main) {
     const cell = el("div", "day");
     if (d.getMonth() !== first.getMonth()) { cell.classList.add("out"); if (!main) cell.classList.add("blank"); }
     if (wk.has(d.getDay())) cell.classList.add("wknd");
-    if (sameDay(d, now)) cell.classList.add("today");
+    if (sameDay(d, now)) { cell.classList.add("today", "prog"); cell.style.setProperty("--p", dayProgress(now).toFixed(3)); }
     if (main && d >= curWk && d < addDays(curWk, 7)) cell.classList.add("curweek", i % 7 === 0 ? "cw-first" : i % 7 === 6 ? "cw-last" : "cw-mid");
     if (selectedDay && sameDay(d, selectedDay)) cell.classList.add("sel");
     cell.append(el("span", "num", d.getDate()));
@@ -181,6 +183,7 @@ function fillMonth(grid, first, events, main) {
     }
     if (hols.has(k)) { cell.classList.add("holiday"); tips.push(...hols.get(k)); }
     if (drafts.some((x) => sameDay(new Date(x.start), d))) { cell.classList.add("pending"); tips.push("Waiting to be added — click Add above"); }
+    if (ghostOn(d)) cell.classList.add("ghosted");
     if (tips.length) cell.title = tips.join("\n");
     const ds = dots.get(k);
     if (ds) {
@@ -249,6 +252,7 @@ function renderMiniCal() {
   const now = new Date();
   const mc = document.querySelector(".minical");
   mc.classList.remove("year-mode", "strip-mode");
+  if (calView !== "year" && $("yrRange")) $("yrRange").classList.add("hidden");
   if (calView === "year") { mc.classList.add("year-mode"); renderYearGrid(); setTodayDot(viewYear !== now.getFullYear()); return; }
   if ((calView === "week" || calView === "day") && !isWide()) { mc.classList.add("strip-mode"); renderWeekStrip(); return; }
   renderMonthGrid();
@@ -258,6 +262,9 @@ function renderMiniCal() {
 
 function setTodayDot(show) { $("todayBtn").classList.toggle("show", show); }
 
+// #19 Year view: a heat-map of every day (darker = busier), the month's total by its name, the day's count
+// on hover; click a day to open it, or drag across days to see everything in that range.
+let yrSel = null; // { a: Date, b: Date } while/after dragging
 function renderYearGrid() {
   $("monthName").textContent = String(viewYear);
   $("yearName").textContent = "";
@@ -267,27 +274,120 @@ function renderYearGrid() {
   const counts = yearCache.get(viewYear);
   if (!counts) loadYear(viewYear);
   const now = new Date(), ws = S.weekStart ?? 6, wk = new Set(S.weekendDays ?? [5, 6]);
+  const lo = yrSel ? (yrSel.a < yrSel.b ? yrSel.a : yrSel.b) : null, hi = yrSel ? (yrSel.a < yrSel.b ? yrSel.b : yrSel.a) : null;
   for (let m = 0; m < 12; m++) {
     const first = new Date(viewYear, m, 1);
-    const box = el("button", "ym" + (m === now.getMonth() && viewYear === now.getFullYear() ? " cur" : ""));
-    box.append(el("div", "ym-name", first.toLocaleDateString(LOC(), { month: "short" })));
+    const box = el("div", "ym" + (m === now.getMonth() && viewYear === now.getFullYear() ? " cur" : ""));
+    const days = new Date(viewYear, m + 1, 0).getDate();
+    let total = 0;
+    if (counts) for (let d = 1; d <= days; d++) total += counts.get(dayKey(new Date(viewYear, m, d))) || 0;
+    const name = el("button", "ym-name");
+    name.append(first.toLocaleDateString(LOC(), { month: "short" }));
+    if (total) name.append(el("span", "ym-n", String(total)));
+    name.title = `Open ${first.toLocaleDateString(LOC(), { month: "long", year: "numeric" })}`;
+    name.onclick = () => { yrSel = null; viewMonth = first; setView("month"); };
+    box.append(name);
     const g = el("div", "ym-grid");
     const lead = (first.getDay() - ws + 7) % 7;
     for (let i = 0; i < lead; i++) g.append(el("i", "pad"));
-    const days = new Date(viewYear, m + 1, 0).getDate();
     for (let d = 1; d <= days; d++) {
       const dt = new Date(viewYear, m, d);
-      const c = el("i", "", "");
+      const c = el("i");
       const n = counts ? counts.get(dayKey(dt)) || 0 : 0;
-      if (n) c.className = n >= 3 ? "busy" : "has";
+      c.className = "lv" + Math.min(n, 4);
       if (wk.has(dt.getDay())) c.classList.add("wk");
       if (sameDay(dt, now)) c.classList.add("today");
+      if (lo && dt >= lo && dt <= hi) c.classList.add("in-sel");
+      c.dataset.t = String(+dt);
+      c.title = `${dt.toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" })} · ${n ? n + (n > 1 ? " events" : " event") : "free"}`;
       g.append(c);
     }
     box.append(g);
-    box.onclick = () => { viewMonth = first; setView("month"); };
     grid.append(box);
   }
+  wireYearDrag(grid);
+  renderYearRange();
+}
+
+function wireYearDrag(grid) {
+  let down = null, moved = false;
+  const cellAt = (ev) => { const c = ev.target.closest && ev.target.closest(".ym-grid i[data-t]"); return c ? new Date(+c.dataset.t) : null; };
+  grid.onpointerdown = (ev) => {
+    const d = cellAt(ev);
+    if (!d || ev.button !== 0) return;
+    ev.preventDefault();
+    down = d; moved = false;
+    yrSel = { a: d, b: d };
+    paintYearSel(grid);
+  };
+  grid.onpointerover = (ev) => {
+    if (!down) return;
+    const d = cellAt(ev);
+    if (!d || +d === +yrSel.b) return;
+    moved = true; yrSel.b = d; paintYearSel(grid);
+  };
+  const up = () => {
+    if (!down) return;
+    const d = down; down = null;
+    if (!moved) { // a click: open that day
+      yrSel = null;
+      viewMonth = startOfMonth(d);
+      setView("month");
+      openDay(d);
+      return;
+    }
+    loadYearRange();
+  };
+  grid.onpointerup = up;
+  grid.onpointerleave = () => { if (down && moved) up(); };
+}
+
+function paintYearSel(grid) {
+  const lo = yrSel.a < yrSel.b ? yrSel.a : yrSel.b, hi = yrSel.a < yrSel.b ? yrSel.b : yrSel.a;
+  grid.querySelectorAll(".ym-grid i[data-t]").forEach((c) => { const t = +c.dataset.t; c.classList.toggle("in-sel", t >= +lo && t <= +hi); });
+}
+
+let yrRangeEvents = null;
+async function loadYearRange() {
+  if (!yrSel) return;
+  const lo = yrSel.a < yrSel.b ? yrSel.a : yrSel.b, hi = yrSel.a < yrSel.b ? yrSel.b : yrSel.a;
+  yrRangeEvents = null;
+  renderYearRange();
+  try {
+    const list = withDates(await go("EventsBetween", lo.toISOString(), addDays(hi, 1).toISOString()));
+    yrRangeEvents = list.filter((e) => S.showHolidayRows || !e.holiday);
+  } catch (err) { yrRangeEvents = []; toast(errMsg(err), true); }
+  renderYearRange();
+}
+
+function renderYearRange() {
+  const box = $("yrRange");
+  if (!box) return;
+  const show = calView === "year" && yrSel && +yrSel.a !== +yrSel.b;
+  box.classList.toggle("hidden", !show);
+  box.innerHTML = "";
+  if (!show) return;
+  const lo = yrSel.a < yrSel.b ? yrSel.a : yrSel.b, hi = yrSel.a < yrSel.b ? yrSel.b : yrSel.a;
+  const f = (d) => d.toLocaleDateString(LOC(), { day: "numeric", month: "short", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) });
+  const head = el("div", "yr-head");
+  const days = Math.round((hi - lo) / 864e5) + 1;
+  head.append(el("b", "", `${f(lo)} – ${f(hi)}`),
+    el("span", "muted", ` · ${days} days${yrRangeEvents ? ` · ${yrRangeEvents.length} event${yrRangeEvents.length === 1 ? "" : "s"}` : ""}`));
+  const x = el("button", "icon-btn small", "✕");
+  x.title = "Clear the selection";
+  x.onclick = () => { yrSel = null; yrRangeEvents = null; renderMiniCal(); };
+  head.append(x);
+  box.append(head);
+  if (!yrRangeEvents) { box.append(el("div", "muted small", "Loading…")); return; }
+  if (!yrRangeEvents.length) { box.append(el("div", "muted small", "Nothing planned in these days.")); return; }
+  const now = new Date();
+  let last = "";
+  for (const e of yrRangeEvents.slice(0, 60)) {
+    const k = dayKey(startOfDay(e.s));
+    if (k !== last) { last = k; box.append(el("div", "yr-day", dayHead(startOfDay(e.s)))); }
+    box.append(eventRow(e, now));
+  }
+  if (yrRangeEvents.length > 60) box.append(el("div", "muted small", `…and ${yrRangeEvents.length - 60} more`));
 }
 
 async function loadYear(y) {
@@ -397,6 +497,10 @@ function setView(v) {
 }
 
 function stepPeriod(n) {
+  stepPeriodInner(n);
+  slideIn(n);
+}
+function stepPeriodInner(n) {
   if (calView === "year") { viewYear += n; loadYear(viewYear); renderMiniCal(); return; }
   if (isWide() && calView === "week") { weekAnchor = addDays(weekAnchor, 7 * n); viewMonth = startOfMonth(weekAnchor); renderMiniCal(); loadSideDay(true); return; }
   if (isWide() && calView === "day") { selectedDay = addDays(selectedDay || new Date(), n); viewMonth = startOfMonth(selectedDay); renderMiniCal(); loadSideDay(true); return; }
@@ -775,7 +879,8 @@ function eventRow(e, now) {
     tools.append(del);
   }
   row.append(bar, when, body, tools);
-  row.onclick = () => openEvent(e);
+  row.dataset.key = e.id + "|" + e.start;
+  row.onclick = () => { growFrom = row.getBoundingClientRect(); openEvent(e); };
   row._ev = e;
   return row;
 }
@@ -790,6 +895,7 @@ async function deleteEvent(e) {
     allFuture = sc === "future";
   }
   try {
+    await foldAway(document.querySelector(`.ev[data-key="${CSS.escape(e.id + "|" + e.start)}"]`));
     applyState(await go("Delete", e.id, e.start, allFuture));
     afterChange();
     sound("whoosh");
@@ -823,6 +929,7 @@ async function openEvent(e) {
   sheetEvent = e;
   const sh = $("sheet");
   sh.classList.remove("hidden");
+  growSheet(sh);
   sh.innerHTML = "";
   sh.append(sheetHeader(e.title, e.color));
   sh.append(emptyState("⏳", "Loading…"));
@@ -1548,11 +1655,14 @@ function weatherChip(d) {
 // ---------- mascot ----------
 function mascotMood() {
   const now = new Date();
+  if (reactUntil > Date.now()) return reactMood;
   if (celebratingUntil > Date.now()) return "ecstatic";
   const today = evs().filter((e) => sameDay(e.s, now) || (e.allDay && e.s <= now && e.e > now));
   if (today.some((e) => /birthday|bday/i.test(e.title)) || (S.countdowns || []).some((c) => c.birthday && sameDay(new Date(c.start), now))) return "party";
   const h = now.getHours();
   if (h >= 23 || h < 6) return "sleepy";
+  // a free weekend day: it dozes
+  if ((S.weekendDays || [5, 6]).includes(now.getDay()) && !today.some((e) => !e.allDay && !e.holiday && e.e > now)) return "sleepy";
   const timed = today.filter((e) => !e.allDay && !e.holiday);
   if (timed.some((e) => e.s <= now && e.e > now)) return "focused";
   if (timed.filter((e) => e.e > now).length >= 5) return "busy";
@@ -1565,6 +1675,7 @@ function mascotSVG(mood) {
     ecstatic: `<path d="M21 21q3.5-5 7 0M36 21q3.5-5 7 0" class="ln"/>`,
     party: `<path d="M22 20q3-4 6 0M36 20q3-4 6 0" class="ln"/>`,
     busy: `<circle cx="25" cy="19.5" r="1.8" class="dot"/><circle cx="39" cy="19.5" r="1.8" class="dot"/>`,
+    worried: `<circle cx="25" cy="20" r="2.2" class="dot"/><circle cx="39" cy="20" r="2.2" class="dot"/><path d="M21 15.5l7 2M43 15.5l-7 2" class="ln thin"/>`,
     focused: `<path d="M22 19.5h6M36 19.5h6" class="ln"/><path d="M21 16.5l7 1.5M43 16.5l-7 1.5" class="ln thin"/>`,
     sleepy: `<path d="M22 20q3 2.5 6 0M36 20q3 2.5 6 0" class="ln"/>`,
   }[mood];
@@ -1573,11 +1684,13 @@ function mascotSVG(mood) {
     ecstatic: `<path d="M27 23q5 6.5 10 0z" class="mouth"/>`,
     party: `<path d="M27.5 23.5q4.5 5 9 0z" class="mouth"/>`,
     busy: `<ellipse cx="32" cy="25" rx="1.8" ry="2" class="mouth"/>`,
+    worried: `<path d="M27.5 26.5q1.5-1.6 3-.2t3 .2q1.5-1.6 3 0" class="ln thin"/>`,
     focused: `<path d="M29.5 25h5" class="ln"/>`,
     sleepy: `<ellipse cx="32" cy="25" rx="1.4" ry="1" class="mouth"/>`,
   }[mood];
   const extra = {
     busy: `<path d="M50 8q3 4.5 0 7q-3-2.5 0-7z" fill="#5AB8FF"/>`,
+    worried: `<path d="M51 7q3 4.5 0 7q-3-2.5 0-7z" fill="#5AB8FF"/>`,
     sleepy: `<text x="47" y="11" class="zz">z</text><text x="53" y="6" class="zz small">z</text>`,
     party: `<path d="M24 9l8-9 8 9z" fill="#FFC53D"/><circle cx="32" cy="0.5" r="2" fill="#E5484D"/><circle cx="27" cy="6" r="1" fill="#fff"/><circle cx="35" cy="4" r="1" fill="#fff"/>`,
     ecstatic: `<path d="M53 6l1.2 2.8 2.8 1.2-2.8 1.2L53 14l-1.2-2.8L49 10l2.8-1.2zM9 4l.9 2 2 .9-2 .9L9 10l-.9-2-2-.9 2-.9z" fill="#FFC53D"/>`,
@@ -1602,7 +1715,29 @@ const MASCOT_LINES = {
 };
 let celebratingUntil = 0;
 
+// #15 the mascot reacts for a moment: "clash" winces, "done" cheers, "add" hops, "oops" looks worried
+let reactUntil = 0, reactMood = "happy";
+function mascotReact(kind, key) {
+  if (!playful() || SETTINGS_WIN) return;
+  if (key) { if (mascotReact.last === key) return; mascotReact.last = key; } // once per clash, not on every redraw
+  reactMood = { clash: "worried", oops: "worried", done: "ecstatic", add: "happy" }[kind] || "happy";
+  reactUntil = Date.now() + 2600;
+  renderMascot();
+  for (const m of [$("mascot"), $("miniMascot")]) {
+    if (!m) continue;
+    m.classList.remove("react-shake", "react-hop"); void m.offsetWidth;
+    m.classList.add(kind === "clash" || kind === "oops" ? "react-shake" : "react-hop");
+  }
+  clearTimeout(mascotReact._t);
+  mascotReact._t = setTimeout(renderMascot, 2700);
+}
+
 function renderMascot() {
+  const mini = $("miniMascot");
+  if (mini) {
+    mini.classList.toggle("hidden", !playful() || QUICK_WIN);
+    if (playful()) { const md = mascotMood(); if (mini.dataset.mood !== md) { mini.innerHTML = mascotSVG(md); mini.dataset.mood = md; } }
+  }
   const box = $("greet");
   const hr = new Date().getHours();
   const show = playful() || Date.now() < celebratingUntil; // inside the Today section (v2.5)
@@ -1808,11 +1943,12 @@ function sound(kind) {
 
 function celebrate(kind) {
   if (!playful()) return;
-  if (kind === "add") { confetti(0.8); sound("pop"); }
+  if (kind === "add") { confetti(0.8); sound("pop"); mascotReact("add"); }
   if (kind === "clear") {
     celebratingUntil = Date.now() + 8000;
     confetti(1.3); sound("chime");
     renderMascot();
+    sparkleToday();
     $("greetText").textContent = MASCOT_LINES.ecstatic[0];
     setTimeout(() => { renderMascot(); refreshGreeting(); }, 8200);
   }
@@ -2243,7 +2379,7 @@ function todoRow(t, sod) {
     const before = todosDueToday();
     try {
       applyState(await go("CompleteTodo", t.id, true));
-      if (before > 0 && todosDueToday() === 0) allTodosDone();
+      if (before > 0 && todosDueToday() === 0) { allTodosDone(); mascotReact("done"); }
       toastAction(`Done: ${t.title}`, "Undo", async () => { applyState(await go("CompleteTodo", t.id, false)); });
     } catch (err) { r.classList.remove("done"); toast(errMsg(err), true); }
   };
@@ -2483,6 +2619,7 @@ function rememberAI(text) {
   try { localStorage.setItem("aiHistory", JSON.stringify(aiHist)); } catch (_) {}
 }
 async function submitQuick(fromClipboard) {
+  clearGhost();
   const text = $("quick").value.trim();
   if (text && fromClipboard !== true) rememberAI(text);
   if (busy) return;
@@ -2516,6 +2653,28 @@ async function submitQuick(fromClipboard) {
   }
 }
 
+// #6: one column — each detail once; what changes shows the old value struck through and the new one marked
+function changeCard(t, d) {
+  const box = el("div", "chg");
+  const row = (label, oldV, newV, cls) => {
+    if (!oldV && !newV) return;
+    const r = el("div", "chg-row");
+    r.append(el("span", "chg-k", label));
+    const v = el("div", "chg-v" + (cls ? " " + cls : ""));
+    if (oldV === newV || !newV) v.append(el("span", "chg-same", oldV));
+    else if (!oldV) v.append(el("span", "new", newV));
+    else { v.append(el("s", "", oldV), el("span", "arr", "→"), el("span", "new", newV)); }
+    r.append(v);
+    box.append(r);
+  };
+  if (t.title === d.title) box.append(el("div", "chg-title", d.title));
+  else row("Title", t.title, d.title, "chg-title");
+  row("When", whenText(t.start, t.end, t.allDay), whenText(d.start, d.end, d.allDay));
+  row("Place", t.location || "", d.location || "");
+  if (d.repeatText) row("Repeats", "", d.repeatText);
+  return box;
+}
+
 function renderAI() {
   const box = $("drafts");
   box.innerHTML = "";
@@ -2541,14 +2700,10 @@ function renderAI() {
   }
   if (r.kind === "update" && r.target && r.draft) {
     const t = r.target, d = r.draft;
-    const cmp = el("div", "ai-compare");
-    cmp.innerHTML = `<div class="was"><span class="muted small">Now</span><b>${esc(t.title)}</b><div>${esc(whenText(t.start, t.end, t.allDay))}</div>${t.location ? `<div class="muted">${playful() ? "📍 " : isym("pin")}${esc(t.location)}</div>` : ""}</div>
-      <div class="arrow">→</div>
-      <div class="will"><span class="muted small">After</span><b>${esc(d.title)}</b><div>${esc(whenText(d.start, d.end, d.allDay))}</div>${d.location ? `<div class="muted">${playful() ? "📍 " : isym("pin")}${esc(d.location)}</div>` : ""}${d.repeatText ? `<div class="muted">🔁 ${esc(d.repeatText)}</div>` : ""}</div>`;
-    card.append(cmp);
+    card.append(changeCard(t, d));
     if (t.recurring) card.append(el("div", "muted small", r.allFuture ? "Applies to this and all future events" : "Applies to this occurrence only"));
     const cl = (r.clashes || [])[0] || [];
-    if (cl.length) card.append(richEl("clash", `⚠️ Overlaps ${cl.map((c) => `“${c.title}”`).join(", ")}`));
+    if (cl.length) { card.append(richEl("clash", `⚠️ Overlaps ${cl.map((c) => `“${c.title}”`).join(", ")}`)); mascotReact("clash", "u:" + d.start + d.title); }
   }
   if (r.kind === "delete" && r.target) {
     card.append(eventRow(withDates([r.target])[0], new Date()));
@@ -2670,7 +2825,7 @@ function renderDrafts() {
     if (d.notes) meta.push("📝 " + d.notes);
     if (meta.length) card.append(richEl("draft-meta", meta.join("   ")));
     const cl = draftClashes[i] || [];
-    if (cl.length) card.append(richEl("clash", `⚠️ Overlaps ${cl.map((c) => `“${c.title}” ${fmtTime(new Date(c.start))}`).join(", ")}`));
+    if (cl.length) { card.append(richEl("clash", `⚠️ Overlaps ${cl.map((c) => `“${c.title}” ${fmtTime(new Date(c.start))}`).join(", ")}`)); mascotReact("clash", "d:" + d.start + d.title); }
     if (writable.length > 1) {
       const row = el("div", "draft-cal");
       const sw = el("span");
@@ -3382,8 +3537,8 @@ function wire() {
         if (ev.key === " ") { ev.preventDefault(); openEvent(e); }
       }
       if (!typing && ev.key === "/") { ev.preventDefault(); openSearch(); }
-      if (!typing && ev.key === "ArrowLeft" && !ev.metaKey) { ev.preventDefault(); calView === "month" ? openDay(addDays(selectedDay || new Date(), -1)) : stepPeriod(-1); }
-      if (!typing && ev.key === "ArrowRight" && !ev.metaKey) { ev.preventDefault(); calView === "month" ? openDay(addDays(selectedDay || new Date(), 1)) : stepPeriod(1); }
+      if (!typing && ev.key === "ArrowLeft" && !ev.metaKey) { ev.preventDefault(); calView === "month" ? (openDay(addDays(selectedDay || new Date(), -1)), slideIn(-1)) : stepPeriod(-1); }
+      if (!typing && ev.key === "ArrowRight" && !ev.metaKey) { ev.preventDefault(); calView === "month" ? (openDay(addDays(selectedDay || new Date(), 1)), slideIn(1)) : stepPeriod(1); }
     }
     if (ev.metaKey && ev.key.toLowerCase() === "f") { ev.preventDefault(); openSearch(); }
     if (ev.metaKey && ev.shiftKey && ev.key.toLowerCase() === "w") { ev.preventDefault(); go("OpenWeek"); }
@@ -3425,7 +3580,7 @@ function wire() {
   $("updateBanner").onclick = () => installUpdate();
   $("footQuit").onclick = () => go("Quit");
   $("tipOk").onclick = () => $("tipBar").classList.add("hidden");
-  $("quick").addEventListener("input", () => { growQuick(); aiHistPos = -1; });
+  $("quick").addEventListener("input", () => { growQuick(); aiHistPos = -1; peekSoon(); });
   $("quick").addEventListener("keydown", (ev) => {
     const q = $("quick");
     const atStart = q.selectionStart === 0 && q.selectionEnd === 0;
@@ -3862,4 +4017,99 @@ function renderExtras() {
   if ($("extrasBody").querySelector(".recap")) parts.push(tr("Your week"));
   info.textContent = parts.length ? "· " + parts.join(" · ") : "";
   x.classList.toggle("hidden", !(playful() || parts.length));
+}
+
+// ======================= #7 live preview while typing =======================
+// As you type a new event, Smart Cal's own quick reading shows under the box ("◌ Sun 27 Dec · 1 PM · Lunch")
+// and its day gets a dashed ring in the month — before anything is added. Questions and changes skip it.
+const NOT_AN_ADD = /^\s*(what|when|where|who|how|am i|is |are |do i|does|show|find|list|move|change|cancel|delete|remove|reschedule|push|rename|shift|postpone|any |free )/i;
+function peekSoon() {
+  clearTimeout(peekTimer);
+  peekTimer = setTimeout(peek, 260);
+}
+async function peek() {
+  const q = $("quick").value.trim(), seq = ++peekSeq;
+  let d = null;
+  if (q.length >= 4 && !q.endsWith("?") && !NOT_AN_ADD.test(q) && !q.includes("\n") && !busy && !drafts.length && !aiResult) {
+    try { d = await go("PeekParse", q); } catch (_) { d = null; }
+  }
+  if (seq !== peekSeq) return; // a newer keystroke won
+  const was = ghost && ghost.start;
+  ghost = d && d.start ? d : null;
+  renderGhost();
+  if ((ghost && ghost.start) !== was) renderMiniCal();
+}
+function clearGhost() { peekSeq++; clearTimeout(peekTimer); if (ghost) { ghost = null; renderGhost(); renderMiniCal(); } }
+function renderGhost() {
+  const box = $("ghost");
+  if (!box) return;
+  if (!ghost) { box.classList.add("hidden"); box.textContent = ""; return; }
+  const s = new Date(ghost.start), e = new Date(ghost.end);
+  const when = ghost.allDay ? `${dayHead(startOfDay(s))} · all day` : `${dayHead(startOfDay(s))} · ${fmtTime(s)}${+e > +s ? "–" + fmtTime(e) : ""}`;
+  box.innerHTML = "";
+  box.append(el("span", "ghost-dot"), el("span", "ghost-when", when), el("span", "ghost-title", ghost.title || ""));
+  box.title = "What Smart Cal reads so far — press ↩ to add (the AI checks it first)";
+  box.classList.remove("hidden");
+}
+function ghostOn(d) { return !!(ghost && ghost.start && sameDay(new Date(ghost.start), d)); }
+
+// ======================= #16 day progress ring =======================
+// A thin ring around today's date fills as the working day goes by: from the earlier of 9:00 and the
+// first event to the later of 17:00 and the last one. When the last meeting ends it sparkles (Playful).
+function dayProgress(now = new Date()) {
+  const sod = startOfDay(now);
+  const timed = (typeof evs === "function" ? evs() : []).filter((e) => !e.allDay && !e.holiday && sameDay(e.s, now));
+  let from = new Date(+sod + 9 * 36e5), to = new Date(+sod + 17 * 36e5);
+  for (const e of timed) { if (e.s < from) from = e.s; if (e.e > to) to = e.e; }
+  return Math.max(0, Math.min(1, (now - from) / (to - from)));
+}
+function tickProgress() {
+  const p = dayProgress().toFixed(3);
+  document.querySelectorAll(".day.today.prog").forEach((c) => c.style.setProperty("--p", p));
+}
+setInterval(tickProgress, 60000);
+function sparkleToday() {
+  const c = document.querySelector("#grid .day.today .num");
+  if (!c || S.reduceMotion) return;
+  c.classList.remove("sparkle"); void c.offsetWidth; c.classList.add("sparkle");
+  setTimeout(() => c.classList.remove("sparkle"), 1600);
+}
+
+// ======================= #20 motion =======================
+// Short, consistent movement: the list and month slide in the direction you step, an event card grows out
+// of the row you clicked, a deleted row folds away. All of it stops with Reduce Motion.
+let growFrom = null;
+const calmMotion = () => !!(S.reduceMotion || matchMedia("(prefers-reduced-motion: reduce)").matches);
+function slideIn(n) {
+  if (calmMotion() || !n) return;
+  const dx = (document.documentElement.dir === "rtl" ? -1 : 1) * (n > 0 ? 26 : -26);
+  for (const elm of [$("grid"), $("list"), document.querySelector(".side-body")]) {
+    if (!elm || !elm.isConnected) continue;
+    elm.animate([{ transform: `translateX(${dx}px)`, opacity: 0.15 }, { transform: "none", opacity: 1 }],
+      { duration: 210, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }
+}
+function growSheet(sh) {
+  const from = growFrom;
+  growFrom = null;
+  if (!from || calmMotion()) return;
+  requestAnimationFrame(() => {
+    const to = sh.getBoundingClientRect();
+    if (!to.width || !to.height) return;
+    const sx = Math.max(0.2, from.width / to.width), sy = Math.max(0.08, from.height / to.height);
+    sh.animate([
+      { transformOrigin: "top left", transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${sx}, ${sy})`, opacity: 0.35 },
+      { transformOrigin: "top left", transform: "none", opacity: 1 },
+    ], { duration: 230, easing: "cubic-bezier(.2,.8,.2,1)" });
+  });
+}
+function foldAway(row) {
+  if (!row || calmMotion()) return Promise.resolve();
+  const h = row.getBoundingClientRect().height;
+  row.style.overflow = "hidden";
+  const a = row.animate([
+    { height: h + "px", opacity: 1, transform: "none" },
+    { height: "0px", opacity: 0, transform: "translateX(-14px)", marginTop: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px" },
+  ], { duration: 220, easing: "ease-in", fill: "forwards" });
+  return a.finished.catch(() => {});
 }

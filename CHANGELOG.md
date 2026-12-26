@@ -2,6 +2,17 @@
 
 Release notes shown in the app's Update panel come from the matching section here.
 
+## v2.7.0 — calmer, livelier
+
+- **A slimmer AI box:** one thin line when it's empty — about half the height — growing and lighting up in your highlight colour as soon as you type
+- **Calmer colours:** your highlight colour is now kept for today, the next event, the selection and main buttons. Days with events are tinted grey, and the current week and the to-do list lose their blue frame, so what matters stands out
+- **Easier change previews:** when the AI changes an event, each detail shows once — the old value struck through, the new one right under it in your highlight colour — instead of two squeezed side-by-side boxes
+- **See it before you add it:** as you type a new event, a dashed line under the box shows how Smart Cal reads it ("Tomorrow · Sun 27 Dec · 10 AM–11 AM · Meet Miteb"), and that day gets a dashed ring in the month — before anything is added
+- **The mascot reacts** (Playful): a small one now sits in the Today line. It winces at a clash, hops when you add something, cheers when your to-dos are done, looks worried at an error, and dozes on a free weekend day
+- **Today's progress ring:** a thin ring around today's date fills as your day goes by (from the earlier of 9:00 and your first event to the later of 17:00 and your last), and sparkles when your last meeting ends (Playful)
+- **A new Year view:** a heat-map of every day (darker = busier) in three bigger columns, each month's total by its name and each day's count on hover. Click a day to open it, click a month's name to go to it, or **drag across days** to list everything in that range
+- **Smooth motion:** the month and list slide the way you step, an event card grows out of the row you clicked, and a deleted event folds away. All of it stops with Reduce Motion
+
 ## v2.6.0 — clearer and easier to trust
 
 - **After every add, Smart Cal says what it understood:** "Added “Get cup for Diana” · Tomorrow 11:30 AM · Personal · 🔔 30 min before". A wrong day, time or calendar shows straight away, with **Undo** next to it (it stays 10 seconds, longer while the pointer is on it)

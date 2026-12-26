@@ -1022,3 +1022,18 @@ func (s *CalService) AnswerLogin(yes bool) (State, error) {
 	}
 	return s.a.state(), nil
 }
+
+// PeekParse is the live preview while typing: Smart Cal's own quick reading of the line (no AI,
+// nothing added). Nil when it doesn't look like a new event with a day or time.
+func (s *CalService) PeekParse(text string) *Draft {
+	text = strings.TrimSpace(text)
+	if len([]rune(text)) < 4 || len([]rune(text)) > 200 || strings.Contains(text, "\n") {
+		return nil
+	}
+	d, ok := localParse(text, time.Now())
+	if !ok {
+		return nil
+	}
+	fixTrailingMinutes(&d)
+	return &d
+}

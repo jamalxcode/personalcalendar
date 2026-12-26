@@ -66,6 +66,46 @@ const jobs = {
     await p.waitForTimeout(600);
     if (!(await p.locator('.draft-meta .sym').count())) bad('draft details still use emoji with Playful off');
   } }),
+  ghost: (b) => run(b, 'ghost', { act: async (p, bad) => {
+    await p.type('#quick', 'meet miteb saturday 10am', { delay: 15 });
+    await p.waitForTimeout(700);
+    if (!(await p.locator('#ghost:not(.hidden)').count())) bad('no live preview while typing');
+    if (!(await p.locator('.day.ghosted').count())) bad('the preview day is not marked in the month');
+  } }),
+  change: (b) => run(b, 'change', { init: () => { window.__CHANGE = true; }, act: async (p, bad) => {
+    await p.fill('#quick', 'move the DEWA follow up to 1 month from now');
+    await p.press('#quick', 'Enter');
+    await p.waitForTimeout(600);
+    if (!(await p.locator('.chg s').count())) bad('change card does not strike the old time');
+  } }),
+  year: (b) => run(b, 'year', { w: 380, h: 760, act: async (p, bad) => {
+    await p.click('#views button[data-view=year]', { force: true });
+    await p.waitForTimeout(700);
+    if ((await p.locator('.ym').count()) !== 12) bad('year view does not show 12 months');
+    const cells = p.locator('.ym:nth-child(12) .ym-grid i[data-t]');
+    const a = await cells.nth(20).boundingBox(), z = await cells.nth(27).boundingBox();
+    await p.mouse.move(a.x + 4, a.y + 4); await p.mouse.down();
+    await p.mouse.move(z.x + 4, z.y + 4, { steps: 6 }); await p.mouse.up();
+    await p.waitForTimeout(500);
+    if (!(await p.locator('#yrRange:not(.hidden)').count())) bad('dragging across days did not show the range');
+    await p.evaluate(() => document.getElementById('yrRange').scrollIntoView());
+  } }),
+  yearWide: (b) => run(b, 'year-wide', { w: 760, h: 760, init: () => { window.__LAYOUT = 'wide'; }, act: async (p) => {
+    await p.click('#views button[data-view=year]', { force: true });
+    await p.waitForTimeout(700);
+  } }),
+  motion: (b) => run(b, 'motion', { act: async (p, bad) => {
+    await p.click('#nextMonth', { force: true }); await p.waitForTimeout(300);
+    await p.click('#prevMonth', { force: true }); await p.waitForTimeout(300);
+    await p.keyboard.press('Escape');
+    const row = p.locator('#list .ev').nth(1);
+    await row.hover();
+    const del = row.locator('.tools button').last();
+    if (await del.count()) { await del.click({ force: true }); await p.waitForTimeout(600); }
+    await p.locator('#list .ev').first().click({ force: true });
+    await p.waitForTimeout(400);
+    if (!(await p.locator('.sheet:not(.hidden)').count())) bad('event card did not open after the grow animation');
+  } }),
   weekCalm: (b) => run(b, 'week-calm', { url: 'week.html', w: 1120, h: 780, init: () => { window.__PLAYFUL = false; } }),
   event: (b) => run(b, 'event', { act: async (p, bad) => {
     await p.locator('#list .ev').first().click({ force: true });

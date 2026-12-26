@@ -46,6 +46,7 @@
           <kbd class="enter-hint">↩</kbd>
         </div>
       </form>
+      <div class="ghost hidden" id="ghost" aria-live="polite"></div>
       <div class="ai-busy-line hidden" id="aiBusy" role="status" aria-live="polite">Thinking…</div>
       <div class="ai-notice hidden" id="aiNotice" role="status" aria-live="polite"></div>
       <div class="attach hidden" id="attach"><img id="attachImg" alt=""><span>Screenshot attached — press ↩</span><button class="icon-btn small" id="attachX" title="Remove">✕</button></div>
@@ -54,7 +55,7 @@
 
       <!-- v2.5: the extras (weather, greeting, countdowns, recap, tips) live in one section, closed by default -->
       <details class="extras hidden" id="extras">
-        <summary class="extras-sum"><span class="extras-title">Today</span><span class="extras-info" id="extrasInfo"></span></summary>
+        <summary class="extras-sum"><span class="mini-mascot hidden" id="miniMascot" aria-hidden="true"></span><span class="extras-title">Today</span><span class="extras-info" id="extrasInfo"></span></summary>
         <div class="extras-body" id="extrasBody"></div>
       </details>
 
@@ -91,6 +92,7 @@
       <div class="minical">
         <div class="dow" id="dow"></div>
         <div class="grid" id="grid"></div>
+        <div class="yr-range hidden" id="yrRange"></div>
       </div>
       <div id="countdowns" class="countdowns"></div>
       </div>
